@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetch map – Esri satellite</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0a0f1f;--ink:#e4ecff;--mut:#9fb0d0;--acc:#ff6a3d;--pink:#ff2bd6;--lime:#c6ff00;--cyan:#00e5ff;--line:#1d2747}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:10px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 10px 6px 0}
+label{font-size:12px;color:var(--mut);display:block}
+input{display:block;margin-top:3px;font:15px Inter,sans-serif;color:var(--ink);background:#111933;border:1px solid #2c3a63;border-radius:7px;padding:8px 9px;min-height:40px;width:110px}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid #2c3a63;background:#111933;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0b05}
+button[aria-pressed=true]{border-color:var(--lime);color:var(--lime);box-shadow:0 0 8px var(--lime)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:60vh auto}}
+#map{min-height:300px}
+aside{overflow:auto;padding:12px 14px;border-left:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+tr.sel td{color:var(--pink);font-weight:700}tr.clk{cursor:pointer}tr.clk:hover td{background:#141d3a}
+.big{font-size:26px;font-weight:700;color:var(--lime)}
+.note{font-size:12px;color:var(--mut)}
+h2{font-size:14px;margin:16px 0 6px}
+.end{width:13px;height:13px;border-radius:50%;background:var(--lime);border:2px solid #0a0f1f;box-shadow:0 0 6px var(--lime);cursor:pointer}
+.end.o{width:10px;height:10px;background:var(--cyan);box-shadow:0 0 5px var(--cyan)}
+.end.c{background:var(--pink);box-shadow:0 0 6px var(--pink)}
+.site{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-shadow:0 0 8px var(--acc)}
+.leaflet-tooltip.km{background:rgba(10,15,31,.88);color:var(--lime);border:0;box-shadow:none;font:600 11px Inter,sans-serif;padding:1px 5px}
+.leaflet-tooltip.km:before{display:none}
+#rose{width:100%;aspect-ratio:1;display:block;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>Fetch map</h1>
+<label>Go to (lat, lon)<span style="display:flex;gap:6px"><input id="ll" style="width:165px" placeholder="-18.125, 178.430"><button id="go" type="button">Go</button></span></label>
+<label>Wind from (° true)<input id="dir" type="number" min="0" max="359" step="6" value="138"></label>
+<label>Start length (km)<input id="len" type="number" min="0.05" step="0.1" value="2"></label>
+<button id="place" type="button" aria-pressed="true">Place site</button>
+<button id="box" type="button" aria-pressed="false" title="Or hold Shift and drag">Box delete</button>
+<button id="undo" type="button">Undo</button>
+<button id="restore" type="button">Restore all</button>
+<button id="reset" type="button">Reset lengths</button>
+<button id="copy" type="button" class="pri">Copy for calculator</button>
+<button id="copyAll" type="button">Copy all 60</button>
+<span id="msg" class="note" style="flex-basis:100%">Click "Place site", then click the pontoon location.</span>
+</header>
+<main>
+<div id="map"></div>
+<aside>
+<div class="note">Effective fetch for wind from <b id="dirLbl">–</b> (Saville, ±42°)</div>
+<div class="big"><span id="fe">–</span> km</div>
+<p class="note"><b>Drag</b> an end point onto the shore. <b>Click</b> an end point to delete a radial over land (fetch 0), or use <b>Box delete</b> (or hold <b>Shift</b> and drag) to delete every end point inside a rectangle. Bright radials are the 15 used for the current wind; cyan ones are the rest of the circle.</p>
+<h2>Fetch rose (effective fetch by wind direction)</h2>
+<svg id="rose" viewBox="-110 -110 220 220" role="img" aria-label="Effective fetch by direction; click to set wind direction"></svg>
+<p class="note" id="maxL"></p>
+<h2>Effective fetch, every 30° (click a row to use it)</h2>
+<table><thead><tr><th>Wind from</th><th>F<sub>eff</sub> km</th><th>Straight km</th></tr></thead><tbody id="tbR"></tbody></table>
+<h2>Radials for the current wind</h2>
+<table><thead><tr><th>Radial</th><th>Bearing</th><th>km</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note" style="margin-top:12px">Imagery: Esri World Imagery. Radials every 6°; distances are great-circle from the site.</p>
+</aside>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=6371008.8,rad=Math.PI/180,N=60,STEP=6;
+const OFF=[];for(let a=-42;a<=42;a+=6)OFF.push(a);
+let st={site:null,len:Array(N).fill(2000),del:Array(N).fill(false),center:[-18.125,178.43],z:14};
+try{const o=JSON.parse(localStorage.getItem('fetchmap60')||'null');if(o)st=Object.assign(st,o);else{const p=JSON.parse(localStorage.getItem('fetchmap1')||'null');if(p&&p.site){st.site=p.site;st.center=p.center||st.center;st.z=p.z||st.z}}const d=localStorage.getItem('fetchmapDir');if(d)$('dir').value=d}catch(e){}
+const hist=[];const push=()=>{hist.push(JSON.stringify({len:st.len,del:st.del}));if(hist.length>100)hist.shift()};
+const map=L.map('map',{boxZoom:false}).setView(st.center,st.z);
+const save=()=>{try{st.center=[map.getCenter().lat,map.getCenter().lng];st.z=map.getZoom();localStorage.setItem('fetchmap60',JSON.stringify(st));localStorage.setItem('fetchmapDir',$('dir').value)}catch(e){}};
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(map);
+L.control.scale({metric:true,imperial:false}).addTo(map);map.on('moveend',save);
+const dest=(p,b,d)=>{const f1=p[0]*rad,l1=p[1]*rad,t=b*rad,dl=d/R,f2=Math.asin(Math.sin(f1)*Math.cos(dl)+Math.cos(f1)*Math.sin(dl)*Math.cos(t)),l2=l1+Math.atan2(Math.sin(t)*Math.sin(dl)*Math.cos(f1),Math.cos(dl)-Math.sin(f1)*Math.sin(f2));return[f2/rad,((l2/rad+540)%360)-180]};
+const wk=()=>((Math.round((+$('dir').value||0)/STEP)%N)+N)%N; // index of wind radial
+const X=j=>st.del[(j+N)%N]?0:st.len[(j+N)%N]/1000;
+const feff=k=>{let n=0,d=0;OFF.forEach(a=>{const c=Math.cos(a*rad);n+=X(k+a/STEP)*c*c;d+=c});return n/d};
+const inWin=j=>{const k=wk(),m=((j-k)%N+N)%N;return m<=7||m>=N-7};
+let siteM=null,lines=[],ends=[],placing=!st.site;
+function clear(){lines.forEach(l=>l&&l.remove());ends.forEach(e=>e&&e.remove());lines=[];ends=[]}
+function draw(){clear();if(!st.site)return;const k=wk();
+  for(let j=0;j<N;j++){if(st.del[j])continue;const b=j*STEP,p=dest(st.site,b,st.len[j]),w=inWin(j),c=j===k?'#ff2bd6':w?'#c6ff00':'#00e5ff';
+    lines[j]=L.polyline([st.site,p],{color:c,weight:j===k?3:w?2:1.2,opacity:w?.95:.6,interactive:false}).addTo(map);
+    const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:`<div class="end${j===k?' c':w?'':' o'}" title="Drag to adjust, click to delete"></div>`,iconSize:[13,13],iconAnchor:[6.5,6.5]})}).addTo(map);
+    if(b%30===0)m.bindTooltip('',{permanent:true,direction:'right',className:'km',offset:[8,0]});
+    m.on('dragstart',push);
+    m.on('drag',e=>{const q=e.target.getLatLng(),x=(q.lng-st.site[1])*rad*R*Math.cos(st.site[0]*rad),y=(q.lat-st.site[0])*rad*R;
+      st.len[j]=Math.max(10,x*Math.sin(b*rad)+y*Math.cos(b*rad));lines[j].setLatLngs([st.site,dest(st.site,b,st.len[j])]);upd()});
+    m.on('dragend',()=>{m.setLatLng(dest(st.site,b,st.len[j]));save()});
+    m.on('click',()=>{push();st.del[j]=true;draw();save();$('msg').textContent=`Deleted radial ${b}° (fetch 0). Undo or Restore all to bring it back.`});
+    ends[j]=m}
+  upd()}
+function upd(){const k=wk();$('dirLbl').textContent=k*STEP+'°';const f=feff(k);$('fe').textContent=st.site?f.toFixed(2):'–';
+  $('tb').innerHTML=OFF.map(a=>{const j=((k+a/STEP)%N+N)%N;return`<tr${a===0?' class="sel"':''}><td>${a>0?'+':''}${a}°</td><td>${j*STEP}°</td><td>${st.del[j]?'0 (land)':X(j).toFixed(3)}</td></tr>`}).join('');
+  ends.forEach((m,j)=>{if(m&&m.getTooltip())m.setTooltipContent(X(j).toFixed(2))});
+  const fe=[...Array(N)].map((_,j)=>feff(j)),mx=Math.max(...fe,0.001),jm=fe.indexOf(Math.max(...fe));
+  $('tbR').innerHTML=[...Array(12)].map((_,i)=>{const j=i*5;return`<tr class="clk${j===k?' sel':''}" data-j="${j}"><td>${j*STEP}°</td><td>${st.site?fe[j].toFixed(2):'–'}</td><td>${st.site?X(j).toFixed(2):'–'}</td></tr>`}).join('');
+  $('maxL').textContent=st.site?`Longest effective fetch: ${fe[jm].toFixed(2)} km for wind from ${jm*STEP}°.`:'';
+  const pt=(j,v)=>{const a=j*STEP*rad,r=95*v/mx;return`${(Math.sin(a)*r).toFixed(1)},${(-Math.cos(a)*r).toFixed(1)}`};
+  let s='';[0.25,0.5,0.75,1].forEach(q=>s+=`<circle r="${95*q}" fill="none" stroke="#1d2747"/>`);
+  s+=`<text x="0" y="-99" fill="#9fb0d0" font-size="9" text-anchor="middle">N</text><text x="101" y="3" fill="#9fb0d0" font-size="9">E</text><text x="0" y="107" fill="#9fb0d0" font-size="9" text-anchor="middle">S</text><text x="-108" y="3" fill="#9fb0d0" font-size="9">W</text><text x="2" y="${-95+10}" fill="#9fb0d0" font-size="8">${mx.toFixed(1)} km</text>`;
+  if(st.site){s+=`<polygon points="${[...Array(N)].map((_,j)=>pt(j,Math.min(X(j),mx))).join(' ')}" fill="rgba(0,229,255,.12)" stroke="#00e5ff" stroke-width=".8"/>`;
+    s+=`<polygon points="${fe.map((v,j)=>pt(j,v)).join(' ')}" fill="rgba(198,255,0,.18)" stroke="#c6ff00" stroke-width="1.6"/>`;
+    s+=`<line x1="0" y1="0" x2="${pt(k,mx).split(',')[0]}" y2="${pt(k,mx).split(',')[1]}" stroke="#ff2bd6" stroke-width="1.6"/>`}
+  $('rose').innerHTML=s}
+$('tbR').addEventListener('click',e=>{const r=e.target.closest('tr[data-j]');if(r){$('dir').value=+r.dataset.j*STEP;draw();save()}});
+$('rose').addEventListener('click',e=>{const b=$('rose').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;$('dir').value=Math.round(((Math.atan2(x,-y)/rad+360)%360)/STEP)*STEP%360;draw();save()});
+function setSite(p){st.site=p;if(siteM)siteM.remove();
+  siteM=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div class="site"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+  siteM.on('drag',e=>{const q=e.target.getLatLng();st.site=[q.lat,q.lng];lines.forEach((l,j)=>l&&l.setLatLngs([st.site,dest(st.site,j*STEP,st.len[j])]));ends.forEach((m,j)=>m&&m.setLatLng(dest(st.site,j*STEP,st.len[j])))});
+  siteM.on('dragend',save);draw();save()}
+map.on('click',e=>{if(!placing)return;setSite([e.latlng.lat,e.latlng.lng]);placing=false;$('place').setAttribute('aria-pressed','false');$('msg').textContent='Site placed. Click end points over land to delete them; drag the rest onto the shore.'});
+$('place').onclick=()=>{placing=!placing;$('place').setAttribute('aria-pressed',placing);$('msg').textContent=placing?'Click the map to place the site.':''};
+$('dir').addEventListener('input',()=>{draw();save()});
+$('undo').onclick=()=>{const h=hist.pop();if(h){const o=JSON.parse(h);st.len=o.len;st.del=o.del;draw();save()}};
+$('restore').onclick=()=>{push();st.del=Array(N).fill(false);draw();save()};
+$('reset').onclick=()=>{push();const L0=(+$('len').value||2)*1000;st.len=Array(N).fill(L0);draw();save()};
+$('go').onclick=()=>{const m=$('ll').value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(m)map.setView([+m[1],+m[2]],15)};
+$('ll').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+async function cp(t){try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied.'}catch(e){prompt('Copy this:',t)}}
+$('copy').onclick=()=>{if(!st.site)return;const k=wk();
+  cp(`Fetch radials (km), -42..+42 deg step 6, wind from ${k*STEP} deg, site ${st.site[0].toFixed(5)}, ${st.site[1].toFixed(5)}, Feff ${feff(k).toFixed(3)} km\n`+OFF.map(a=>X(k+a/STEP).toFixed(3)).join(', '))};
+$('copyAll').onclick=()=>{if(!st.site)return;cp(`Bearing_deg\tFetch_km\tFeff_km_for_wind_from_this_bearing\n`+[...Array(N)].map((_,j)=>`${j*STEP}\t${X(j).toFixed(3)}\t${feff(j).toFixed(3)}`).join('\n'))};
+
+// box delete: toggle button or Shift+drag
+let boxOn=false,bx=null;
+$('box').onclick=()=>{boxOn=!boxOn;$('box').setAttribute('aria-pressed',boxOn);boxOn?map.dragging.disable():map.dragging.enable();map.getContainer().style.cursor=boxOn?'crosshair':'';$('msg').textContent=boxOn?'Drag a rectangle over the end points to delete.':''};
+map.on('mousedown',e=>{if(!(boxOn||e.originalEvent.shiftKey)||!st.site)return;map.dragging.disable();bx={a:e.latlng,r:L.rectangle([e.latlng,e.latlng],{color:'#ff6a3d',weight:2,dashArray:'6 4',fillOpacity:.15,interactive:false}).addTo(map)}});
+map.on('mousemove',e=>{if(bx)bx.r.setBounds(L.latLngBounds(bx.a,e.latlng))});
+map.on('mouseup',e=>{if(!bx)return;const b=L.latLngBounds(bx.a,e.latlng);bx.r.remove();bx=null;if(!boxOn)map.dragging.enable();
+  const hit=[];for(let j=0;j<N;j++)if(!st.del[j]&&b.contains(dest(st.site,j*STEP,st.len[j])))hit.push(j);
+  if(hit.length){push();hit.forEach(j=>st.del[j]=true);draw();save()}
+  $('msg').textContent=hit.length?`Deleted ${hit.length} radial${hit.length>1?'s':''} (${hit.map(j=>j*STEP+'°').join(', ')}). Undo to bring them back.`:'No end points inside the rectangle.'});
+if(st.site){setSite(st.site);$('place').setAttribute('aria-pressed','false');$('msg').textContent='Restored last site.'}
+upd();
+}
+</script>
+</body>
+</html>
