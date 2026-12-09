@@ -51,6 +51,15 @@ h2{font-size:clamp(22px,2.4vw,30px);line-height:1.1;margin:0 0 12px;font-weight:
 .reads div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
 .stp{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:2px}.stp i{display:block;height:100%;width:0;background:#1FE6C6;border-radius:4px}.stp i.hot{background:#FF8A00}.stp i.brk{background:#E5484D}.stpT{display:block;font-size:12.5px;color:var(--soft);margin-top:3px;line-height:1.3}
 .zsl{margin:8px 0 4px}.zsl label{display:flex;justify-content:space-between;font-size:13.5px}.zsl small{display:block;font-size:12.5px;color:var(--soft)}
+.tabs{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs button.on{background:#1FE6C6;border-color:#1FE6C6;color:#06262D;font-weight:700}
+body.ptab .band{display:none}body.ptab #plots{display:block}#plots{display:none}
+.px{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.px{grid-template-columns:1fr}}
+.px .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pxr{margin-bottom:10px}.pxr label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}.pxr.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pxr.chk{display:flex;gap:18px}.pxr.chk label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.px select,.px input[type=number]{font:500 14px Archivo,sans-serif;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.px h3{font-size:14px;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+#pxSvg{width:100%;height:min(62vh,560px);display:block;color:var(--ink)}.pxh,.pxn{font-size:13px;color:var(--soft);margin:8px 0 0}
 .reads b{font-variant-numeric:tabular-nums;white-space:nowrap}
 label{font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
 label b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -84,6 +93,7 @@ th{font-weight:700}
 </style>
 </head>
 <body>
+<nav class="tabs" id="tabs"><button type="button" class="on" data-tab="main">Explainer</button><button type="button" data-tab="plots">Plot explorer</button></nav>
 <section id="live" class="band">
 <h1>Airy wave theory: how deep is “deep”?</h1>
 <p class="lead lede">Linear (Airy) waves: every water particle moves on a closed orbit. Whether the wave feels the bottom depends on one number, <b>kh = 2πh/L</b>. Change the depth and the period, or pick a case.</p>
@@ -162,6 +172,28 @@ th{font-weight:700}
 </table>
 </div>
 </section>
+<section id="plots" class="band">
+<h2>Plot explorer</h2>
+<p class="lede">Pick any quantity against any input. Everything not on the x axis stays at the values below; changing them here also moves the explainer. Linear (Airy) theory throughout; forces use Morison's equation on a vertical cylinder.</p>
+<div class="px">
+<div class="pxc card">
+<div class="pxr"><label>x axis<select id="pxX"></select></label></div>
+<div class="pxr two"><label>from<input id="pxX0" type="number" step="any"></label><label>to<input id="pxX1" type="number" step="any"></label></div>
+<div class="pxr"><label>y (left axis)<select id="pxY1"></select></label></div>
+<div class="pxr"><label>y (right axis)<select id="pxY2"></select></label></div>
+<div class="pxr chk"><label><input type="checkbox" id="pxLX"> log x</label><label><input type="checkbox" id="pxLY"> log y</label></div>
+<h3>Fixed values</h3>
+<div class="pxr two"><label>depth h (m)<input id="pv_h" type="number" step="any" min="0.01"></label><label>period T (s)<input id="pv_T" type="number" step="any" min="0.1"></label></div>
+<div class="pxr two"><label>height H (m)<input id="pv_H" type="number" step="any" min="0"></label><label>depth below still water, −z (m)<input id="pv_z" type="number" step="any" min="0"></label></div>
+<h3>Cylinder (Morison)</h3>
+<div class="pxr two"><label>diameter D (m)<input id="pv_D" type="number" step="any" min="0.001" value="0.3"></label><label>water ρ (kg/m³)<input id="pv_r" type="number" step="any" value="1025"></label></div>
+<div class="pxr two"><label><span>drag coefficient C<sub>D</sub></span><input id="pv_Cd" type="number" step="any" value="1.0"></label><label><span>inertia coefficient C<sub>M</sub></span><input id="pv_Cm" type="number" step="any" value="2.0"></label></div>
+<p class="pxn" id="pxNote"></p>
+</div>
+<div class="pxg card"><svg id="pxSvg" role="img" aria-label="Plot of the chosen quantities"></svg><p class="pxh" id="pxHov">Hover the plot to read values. Yellow dot = the fixed values.</p></div>
+</div>
+</section>
+
 
 <script>
 {
@@ -504,6 +536,86 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(!red)st.ph+=TA
  drawShoal(st.ph);drawPlan(st.ph);drawBeach(st.ph);if((++frameN)%4===0)tsPlots();
  requestAnimationFrame(frame)}
 setW(1,1,-1);requestAnimationFrame(frame);
+/* ---------- Plot explorer ---------- */
+(function(){
+const P={D:0.3,Cd:1.0,Cm:2.0,rho:1025};
+function calc(o){/* o: h,T,H,zd,D,Cd,Cm,rho */
+ const h=Math.max(1e-3,o.h),W=wave(h,o.T),k=W.k,kh=W.kh,w=W.w,a=o.H/2,q=Math.exp(-2*kh),rho=o.rho;
+ const zz=-Math.min(Math.max(o.zd,0),h);
+ const cA=z=>(Math.exp(k*z)+Math.exp(-k*(z+2*h)))/(1-q),sB=z=>(Math.exp(k*z)-Math.exp(-k*(z+2*h)))/(1-q),cP=z=>(Math.exp(k*z)+Math.exp(-k*(z+2*h)))/(1+q);
+ const U=z=>a*w*cA(z),Wv=z=>a*w*sB(z);
+ const Hb=Math.min(0.142*W.L*Math.tanh(kh),0.78*h),E=rho*g*o.H*o.H/8;
+ const FDm=z=>0.5*rho*o.Cd*o.D*U(z)**2,FIm=z=>rho*o.Cm*Math.PI*o.D*o.D/4*w*U(z);
+ const maxPh=(fd,fi)=>{let m=0;for(let i=0;i<96;i++){const t=TAU*i/96,c=Math.cos(t),v=Math.abs(fd*c*Math.abs(c)+fi*Math.sin(t));if(v>m)m=v}return m};
+ let FDt=0,FIt=0;const NZ=60,dz=h/NZ;const fdz=[],fiz=[];for(let i=0;i<NZ;i++){const z=-(i+0.5)*dz;fdz.push(FDm(z)*dz);fiz.push(FIm(z)*dz)}
+ let Ft=0,Mt=0;for(let j=0;j<96;j++){const t=TAU*j/96,c=Math.cos(t),sn=Math.sin(t);let F=0,M=0;for(let i=0;i<NZ;i++){const f=fdz[i]*c*Math.abs(c)+fiz[i]*sn;F+=f;M+=f*(h-(i+0.5)*dz)}if(Math.abs(F)>Ft)Ft=Math.abs(F);if(Math.abs(M)>Mt)Mt=Math.abs(M)}
+ return {L:W.L,k,kh,hL:h/W.L,c:W.c,cg:W.cg,n:W.cg/W.c,f:1/o.T,stp:o.H/W.L,Hh:o.H/h,Hb,HHb:o.H/Hb,Ur:o.H*W.L*W.L/h**3,E,EL:E*W.L,P:E*W.cg,
+  A:a*cA(zz),B:a*sB(zz),u:U(zz),wv:Wv(zz),ax:w*U(zz),p:rho*g*a*cP(zz),ub:U(-h),Ab:a*cA(-h),KC:U(zz)*o.T/o.D,Re:U(zz)*o.D/1.0e-6,
+  FD:FDm(zz),FI:FIm(zz),FM:maxPh(FDm(zz),FIm(zz)),FT:Ft,MT:Mt,DI:FDm(zz)/Math.max(1e-30,FIm(zz))}}
+const XV={h:{l:'water depth h',u:'m',d:[0.1,10],lg:true},T:{l:'wave period T',u:'s',d:[0.5,15],lg:false},f:{l:'frequency f',u:'Hz',d:[0.1,2],lg:false},H:{l:'wave height H',u:'m',d:[0.01,3],lg:false},zd:{l:'depth below still water −z',u:'m',d:[0,1],lg:false},D:{l:'cylinder diameter D',u:'m',d:[0.05,3],lg:true}};
+const YV=[['L','wavelength L','m'],['k','wavenumber k','1/m'],['kh','kh','–'],['hL','h/L','–'],['c','phase speed c','m/s'],['cg','group speed c_g','m/s'],['n','c_g / c','–'],
+ ['stp','steepness H/L','–'],['Hh','H/h','–'],['Hb','breaking height H_max','m'],['HHb','H / H_max','–'],['Ur','Ursell number HL²/h³','–'],
+ ['E','energy density ρgH²/8','J/m²'],['EL','energy per wave per m of crest','J/m'],['P','power per m of crest E·c_g','W/m'],
+ ['A','orbit semi-axis A at z','m'],['B','orbit semi-axis B at z','m'],['u','max horizontal velocity u at z','m/s'],['wv','max vertical velocity w at z','m/s'],['ax','max horizontal acceleration at z','m/s²'],['p','dynamic pressure amplitude p′ at z','Pa'],
+ ['ub','max velocity at the bed','m/s'],['Ab','orbit A at the bed','m'],
+ ['FD','drag force per m at z (½ρC_D D u²)','N/m'],['FI','inertia force per m at z (ρC_M πD²/4 · a)','N/m'],['FM','Morison force per m at z (max over phase)','N/m'],['DI','drag / inertia ratio at z','–'],
+ ['FT','total force on the cylinder, bed to still water','N'],['MT','overturning moment about the bed','N·m'],['KC','Keulegan–Carpenter number u T/D','–'],['Re','Reynolds number u D/ν','–']];
+const YM=Object.fromEntries(YV.map(r=>[r[0],r]));
+const $$=id=>document.getElementById(id);
+$$('pxX').innerHTML=Object.entries(XV).map(([k,v])=>`<option value="${k}">${v.l} (${v.u})</option>`).join('');
+const yo=YV.map(r=>`<option value="${r[0]}">${r[1]}${r[2]==='–'?'':' ('+r[2]+')'}</option>`).join('');
+$$('pxY1').innerHTML=yo;$$('pxY2').innerHTML='<option value="">none</option>'+yo;
+$$('pxX').value='T';$$('pxY1').value='FM';$$('pxY2').value='KC';
+function fixed(){return {h:+$$('pv_h').value,T:+$$('pv_T').value,H:+$$('pv_H').value,zd:+$$('pv_z').value,D:+$$('pv_D').value,Cd:+$$('pv_Cd').value,Cm:+$$('pv_Cm').value,rho:+$$('pv_r').value}}
+function pull(){$$('pv_h').value=+st.h.toPrecision(4);$$('pv_T').value=+st.T.toPrecision(4);$$('pv_H').value=+st.Hw.toPrecision(3);$$('pv_z').value=+(st.zf*st.h).toPrecision(3)}
+function setRange(){const v=XV[$$('pxX').value];let [a,b]=v.d;const F=fixed();if($$('pxX').value==='zd'){a=0;b=F.h}$$('pxX0').value=a;$$('pxX1').value=b;$$('pxLX').checked=v.lg}
+const nf=v=>{const a=Math.abs(v);if(!isFinite(v))return '–';if(a===0)return '0';if(a>=1e5||a<1e-3)return v.toExponential(2).replace('e+','e');return a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toPrecision(3)};
+function ticks(a,b,lg){if(lg){const out=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const m of [1,2,5]){const v=m*10**e;if(v>=a*0.999&&v<=b*1.001)out.push(v)}return out.length>=2?out:[a,b]}
+ const sp=(b-a)/5,p=10**Math.floor(Math.log10(sp)),st2=[1,2,5,10].map(m=>m*p).find(s=>s>=sp)||sp,out=[];for(let v=Math.ceil(a/st2)*st2;v<=b+1e-9*st2;v+=st2)out.push(Math.abs(v)<1e-12?0:v);return out}
+let cache=null;
+function draw(){const sv=$$('pxSvg'),Wd=sv.clientWidth,Ht=sv.clientHeight;if(!Wd)return;
+ const xk=$$('pxX').value,y1=$$('pxY1').value,y2=$$('pxY2').value,lx=$$('pxLX').checked,ly=$$('pxLY').checked,F=fixed();
+ let x0=+$$('pxX0').value,x1=+$$('pxX1').value;if(!(x1>x0)){const t=x0;x0=x1;x1=t}if(lx&&x0<=0)x0=x1/1000;if(xk==='zd')x1=Math.min(x1,F.h);
+ const N=160,xs=[...Array(N+1)].map((_,i)=>lx?x0*Math.pow(x1/x0,i/N):x0+(x1-x0)*i/N);
+ const at=x=>{const o={...F};if(xk==='f')o.T=1/x;else o[xk]=x;return calc(o)};
+ const R=xs.map(at),cur=calc(F),cx=xk==='f'?1/F.T:F[xk];
+ const m={l:68,r:y2?68:16,t:18,b:46},X=v=>m.l+((lx?Math.log10(v):v)-(lx?Math.log10(x0):x0))/((lx?Math.log10(x1):x1)-(lx?Math.log10(x0):x0))*(Wd-m.l-m.r);
+ const ax=key=>{let v=R.map(r=>r[key]).filter(v=>isFinite(v)&&(!ly||v>0));if(!v.length)v=[0,1];let lo=Math.min(...v),hi=Math.max(...v);if(isFinite(cur[key])&&cx>=x0&&cx<=x1){lo=Math.min(lo,cur[key]);hi=Math.max(hi,cur[key])}
+  if(ly){if(lo<=0)lo=hi/1e3;lo=lo/1.2;hi=hi*1.2}else{if(lo>0&&lo<0.4*hi)lo=0;const pd=(hi-lo)*0.06||Math.abs(hi)*0.1||1;hi+=pd;if(lo!==0)lo-=pd}
+  const Y=val=>Ht-m.b-((ly?Math.log10(val):val)-(ly?Math.log10(lo):lo))/((ly?Math.log10(hi):hi)-(ly?Math.log10(lo):lo))*(Ht-m.t-m.b);return {lo,hi,Y}};
+ const A1=ax(y1),A2=y2?ax(y2):null,C1='#0E7C86',C2='#C2410C';
+ let gS=`<rect x="${m.l}" y="${m.t}" width="${Wd-m.l-m.r}" height="${Ht-m.t-m.b}" fill="none" stroke="currentColor" opacity=".18"/>`;
+ for(const t of ticks(x0,x1,lx))gS+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Ht-m.b}" stroke="currentColor" opacity=".07"/><text x="${X(t)}" y="${Ht-m.b+16}" text-anchor="middle" font-size="12" fill="currentColor">${nf(t)}</text>`;
+ for(const t of ticks(A1.lo,A1.hi,ly))gS+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${A1.Y(t)}" y2="${A1.Y(t)}" stroke="currentColor" opacity=".07"/><text x="${m.l-6}" y="${A1.Y(t)+4}" text-anchor="end" font-size="12" fill="${C1}">${nf(t)}</text>`;
+ if(A2)for(const t of ticks(A2.lo,A2.hi,ly))gS+=`<text x="${Wd-m.r+6}" y="${A2.Y(t)+4}" font-size="12" fill="${C2}">${nf(t)}</text>`;
+ const XL=XV[xk],lab=k=>YM[k][1]+(YM[k][2]==='–'?'':' ('+YM[k][2]+')');
+ gS+=`<text x="${(m.l+Wd-m.r)/2}" y="${Ht-8}" text-anchor="middle" font-size="13" fill="currentColor">${XL.l} (${XL.u})${lx?', log':''}</text>`;
+ gS+=`<text x="16" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C1}" transform="rotate(-90 16 ${(m.t+Ht-m.b)/2})">${lab(y1)}</text>`;
+ if(A2)gS+=`<text x="${Wd-12}" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C2}" transform="rotate(90 ${Wd-12} ${(m.t+Ht-m.b)/2})">${lab(y2)}</text>`;
+ const path=(A,key)=>{let d='',pen=false;R.forEach((r,i)=>{const v=r[key];if(!isFinite(v)||(ly&&v<=0)){pen=false;return}const yy=Math.min(Math.max(A.Y(v),m.t-2),Ht-m.b+2);d+=(pen?'L':'M')+X(xs[i]).toFixed(1)+','+yy.toFixed(1);pen=true});return d};
+ /* breaking shading where H > H_max */
+ let sh='';R.forEach((r,i)=>{if(i&&r.HHb>1&&R[i-1].HHb>1)sh+=`<rect x="${X(xs[i-1])}" y="${m.t}" width="${Math.max(0.5,X(xs[i])-X(xs[i-1]))}" height="${Ht-m.t-m.b}" fill="#E5484D" opacity=".08"/>`});
+ gS=sh+gS+`<path d="${path(A1,y1)}" fill="none" stroke="${C1}" stroke-width="2.6"/>`;if(A2)gS+=`<path d="${path(A2,y2)}" fill="none" stroke="${C2}" stroke-width="2.4" stroke-dasharray="7 5"/>`;
+ if(cx>=x0&&cx<=x1){gS+=`<line x1="${X(cx)}" x2="${X(cx)}" y1="${m.t}" y2="${Ht-m.b}" stroke="#FFD400" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if(isFinite(cur[y1]))gS+=`<circle cx="${X(cx)}" cy="${A1.Y(cur[y1])}" r="6" fill="#FFD400" stroke="#0D2228" stroke-width="1.5"/>`;if(A2&&isFinite(cur[y2]))gS+=`<circle cx="${X(cx)}" cy="${A2.Y(cur[y2])}" r="6" fill="#FFD400" stroke="#0D2228" stroke-width="1.5"/>`}
+ gS+=`<g id="pxCur" style="display:none"><line id="pxCl" y1="${m.t}" y2="${Ht-m.b}" stroke="currentColor" opacity=".5"/><circle id="pxC1" r="4.5" fill="${C1}"/><circle id="pxC2" r="4.5" fill="${C2}"/></g>`;
+ sv.innerHTML=gS;cache={xs,R,X,A1,A2,y1,y2,m,Wd,Ht,xk,lx,x0,x1};
+ const any=R.some(r=>r.HHb>1);
+ $$('pxNote').textContent='Current: '+lab(y1)+' = '+nf(cur[y1])+(y2?'; '+lab(y2)+' = '+nf(cur[y2]):'')+'. KC = '+nf(cur.KC)+', H/H_max = '+nf(cur.HHb)+'.'+(any?' Red band: the wave would already have broken (H above the breaking limit).':'')+(cur.KC<5&&/F/.test(y1+y2)?' KC < 5: inertia dominates, drag is small.':'')}
+$$('pxSvg').addEventListener('mousemove',e=>{if(!cache)return;const c=cache,r=$$('pxSvg').getBoundingClientRect(),px=e.clientX-r.left;if(px<c.m.l||px>c.Wd-c.m.r){$$('pxCur').style.display='none';return}
+ let bi=0,bd=1e9;c.xs.forEach((x,i)=>{const d=Math.abs(c.X(x)-px);if(d<bd){bd=d;bi=i}});const rr=c.R[bi],xx=c.X(c.xs[bi]);
+ $$('pxCur').style.display='';$$('pxCl').setAttribute('x1',xx);$$('pxCl').setAttribute('x2',xx);
+ const v1=rr[c.y1];$$('pxC1').setAttribute('cx',xx);$$('pxC1').setAttribute('cy',isFinite(v1)?c.A1.Y(v1):-99);
+ if(c.A2){const v2=rr[c.y2];$$('pxC2').setAttribute('cx',xx);$$('pxC2').setAttribute('cy',isFinite(v2)?c.A2.Y(v2):-99)}else $$('pxC2').setAttribute('cy',-99);
+ const XL=XV[c.xk];$$('pxHov').textContent=XL.l+' = '+nf(c.xs[bi])+' '+XL.u+'  →  '+YM[c.y1][1]+' = '+nf(v1)+' '+(YM[c.y1][2]==='–'?'':YM[c.y1][2])+(c.A2?'  ·  '+YM[c.y2][1]+' = '+nf(rr[c.y2])+' '+(YM[c.y2][2]==='–'?'':YM[c.y2][2]):'')+'  ·  L = '+nf(rr.L)+' m, kh = '+nf(rr.kh)});
+$$('pxSvg').addEventListener('mouseleave',()=>{const c=$$('pxCur');if(c)c.style.display='none'});
+$$('pxX').addEventListener('change',()=>{setRange();draw()});
+['pxY1','pxY2','pxLX','pxLY','pxX0','pxX1','pv_D','pv_Cd','pv_Cm','pv_r'].forEach(id=>$$(id).addEventListener('input',draw));
+['pv_h','pv_T','pv_H','pv_z'].forEach(id=>$$(id).addEventListener('change',()=>{const F=fixed();if(F.h>0&&F.T>0){setW(F.h,F.T,-1);setH(Math.max(F.H,HW[0]));st.zf=Math.min(1,Math.max(0,F.zd/st.h));if(typeof eqPlots==='function')eqPlots()}draw()}));
+new ResizeObserver(draw).observe($$('pxSvg'));
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));const pt=b.dataset.tab==='plots';document.body.classList.toggle('ptab',pt);if(pt){pull();if(!$$('pxX0').value)setRange();draw()}window.scrollTo({top:0})}));
+pull();setRange();
+})();
 }
 </script>
 </body>
