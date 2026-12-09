@@ -178,7 +178,7 @@ const presets=[
  {n:'Barnard & Pritchard, n = 2',h:0.164,T:periodFor(0.306,0.164)},
  {n:'Swell on a shelf',h:20,T:12},
  {n:'Tsunami, open ocean',h:4000,T:900}];
-const st={h:1,T:periodFor(3,1),sp:6,ph:0,sel:1,Hw:0.05,zf:0.3};const HW=[0.002,30];let aExag=false;
+const st={h:1,T:1,sp:6,ph:0,sel:-1,Hw:0.05,zf:0.3};const HW=[0.002,30];let aExag=false;
 let SANDP=null;function sandPat(x){if(!SANDP){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.fillStyle='#E39B4B';g.fillRect(0,0,96,96);let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};const cs=['#C9772E','#F2B66A','#B8692A','#FFD08A','#A85A22','#F7C27F'];for(let i=0;i<900;i++){g.fillStyle=cs[Math.floor(rnd()*cs.length)];g.globalAlpha=0.35+0.55*rnd();const s=0.7+1.6*rnd();g.beginPath();g.arc(rnd()*96,rnd()*96,s,0,6.2832);g.fill()}g.globalAlpha=1;SANDP=c}return x.createPattern(SANDP,'repeat')}
 const fmt=(v,u)=>{const a=Math.abs(v);const s=a>=1000?(v/1000).toFixed(a>=1e5?0:1)+' k':a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3);return s+(u?' '+u:'')};
 const fmtL=v=>v>=1e6?Math.round(v/1000).toLocaleString('en')+' km':v>=1000?fmt(v/1000,'km'):v<0.01?fmt(v*1000,'mm'):fmt(v,'m');
@@ -503,7 +503,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(!red)st.ph+=TA
  miniUpd();const ref={h:mini[1].W.h,L:mini[0].W.L};for(const m of mini)drawMini(m.c,m.W,st.ph,ref);
  drawShoal(st.ph);drawPlan(st.ph);drawBeach(st.ph);if((++frameN)%4===0)tsPlots();
  requestAnimationFrame(frame)}
-setW(presets[1].h,presets[1].T,1);requestAnimationFrame(frame);
+setW(1,1,-1);requestAnimationFrame(frame);
 }
 </script>
 </body>
