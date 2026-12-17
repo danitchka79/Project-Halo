@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-waves in the WRL 3 m wave flume</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap">
+<style>
+*{margin:0} html,body{height:100%;background:#03161c;overflow:hidden}
+#stage{position:fixed;inset:0} #deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;isolation:isolate}
+#deck>section:not(.on){display:none!important}
+.bgimg,.bgveil{z-index:-1} aside{display:none} .fragment{opacity:1}
+:root{
+  --bg:#0B5566; --bg2:#0B5566; --ink:#EEEAF6; --body:#D3E4EA; --mute:#A8C6CE;
+  --cyan:#2EE6F2; --mag:#FF4FB8; --yel:#F2EE4A; --line:#2C2540;
+}
+section{ background:var(--bg); color:var(--ink); font-family:'Archivo', Arial, sans-serif; padding:128px 224px 128px 128px; display:flex; flex-direction:column; gap:32px; }
+section.alt{ background:var(--bg2); }
+section.statement{ background:#0A4F60; color:var(--ink); justify-content:center; }
+section.statement h1{ color:var(--ink); }
+section.statement .eyebrow{ color:var(--cyan); }
+section.statement .lead{ color:#D6F3F7; }
+section.photo{ padding:0; }
+.eyebrow{ font-size:26px; font-weight:700; letter-spacing:.04em; color:var(--cyan); margin:0; }
+h1{ font-size:120px; line-height:1.02; font-weight:800; margin:0; letter-spacing:-.02em; }
+h2{ font-size:72px; line-height:1.08; font-weight:800; margin:0; letter-spacing:-.01em; }
+h3{ font-size:32px; line-height:1.2; font-weight:700; margin:0; color:var(--ink); }
+p{ margin:0; }
+.lead{ font-size:44px; line-height:1.3; color:var(--body); font-weight:400; }
+.body{ font-size:32px; line-height:1.4; color:var(--body); }
+.small{ font-size:26px; line-height:1.4; color:var(--mute); }
+.hl{ color:var(--cyan); font-weight:700; }
+.hm{ color:var(--mag); font-weight:700; }
+.hy{ color:var(--yel); font-weight:700; }
+.sub{ font-size:.68em; vertical-align:sub; }
+.sup{ font-size:.68em; vertical-align:super; }
+.eq{ font-size:44px; line-height:1.3; color:var(--yel); font-weight:600; }
+.row{ display:flex; gap:64px; flex:1; min-height:0; }
+.col{ display:flex; flex-direction:column; gap:28px; flex:1; min-width:0; }
+.shot{ background:#07060B; border:2px solid var(--line); border-radius:16px; object-fit:contain; }
+.nums{ display:flex; gap:32px; }
+.num{ flex:1; border-top:4px solid var(--cyan); padding-top:20px; display:flex; flex-direction:column; gap:8px; }
+.num.m{ border-top-color:var(--mag); }
+.num.y{ border-top-color:var(--yel); }
+.big{ font-size:72px; font-weight:800; line-height:1.05; color:var(--ink); }
+.cap{ font-size:26px; line-height:1.35; color:var(--body); }
+.demo{ font-size:26px; font-weight:700; color:#0C0A12; background:var(--cyan); border-radius:40px; padding:10px 28px; align-self:flex-start; }
+.demo a{ color:#0C0A12; }
+.ph{ border:3px dashed var(--mag); border-radius:20px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:rgba(4,30,44,.55); }
+.ph .phl{ font-size:44px; font-weight:800; color:var(--mag); }
+.ph .phs{ font-size:26px; color:var(--body); }
+table{ border-collapse:collapse; font-size:28px; color:var(--body); }
+th{ text-align:left; font-weight:700; color:var(--ink); border-bottom:2px solid var(--cyan); padding:12px 24px 12px 0; }
+td{ border-bottom:1px solid var(--line); padding:12px 24px 12px 0; }
+td.k{ color:var(--ink); font-weight:600; }
+.list{ font-size:32px; line-height:1.4; color:var(--body); margin:0; padding-left:36px; display:flex; flex-direction:column; gap:14px; }
+.tag{ font-size:26px; font-weight:700; color:var(--mute); }
+.foot{ position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:var(--mute); }
+.rise{ animation:rise .6s ease-out both; }
+.d1{ animation-delay:.15s; } .d2{ animation-delay:.3s; } .d3{ animation-delay:.45s; }
+@keyframes rise{ from{ opacity:0; transform:translateY(24px); } }
+.fragment{ opacity:0; }
+.fragment.visible{ opacity:1; }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:32px 64px; }
+.card{ border-top:4px solid var(--cyan); padding-top:20px; display:flex; flex-direction:column; gap:12px; }
+.card.m{ border-top-color:var(--mag); } .card.y{ border-top-color:var(--yel); } .card.g{ border-top-color:var(--mute); }
+.eqs{ font-size:28px; line-height:1.3; color:var(--yel); font-weight:600; }
+.card .body{ font-size:26px; }
+.wrl{ position:absolute; right:0; top:0; width:128px; height:1080px; object-fit:cover; }
+.halo{ width:340px; height:130px; object-fit:contain; }
+.partners{ width:692px; height:69px; object-fit:contain; }
+.wrllogo{ position:absolute; left:1612px; top:48px; width:84px; height:80px; object-fit:contain; }
+.bgimg{ position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:cover; }
+.bgveil{ position:absolute; left:0; top:0; width:1920px; height:1080px; background:rgba(0,92,112,.84); }
+section.alt .bgveil{ background:rgba(0,92,112,.84); }
+section.statement .bgveil{ background:rgba(0,92,112,.84); }
+.dim{ font-size:26px; line-height:1.4; color:var(--ink); margin-top:auto; padding:16px 20px; background:rgba(4,30,44,.55); border-radius:12px; }
+.littab{ font-size:24px; line-height:1.3; width:1568px; }
+.littab th{ font-size:24px; padding:10px 20px 10px 0; vertical-align:bottom; }
+.littab td{ padding:12px 20px 12px 0; vertical-align:top; }
+.littab .tag{ font-size:22px; font-weight:400; }
+.littab, .littab th{ font-size:22px; }
+.littab td{ padding:9px 18px 9px 0; }
+.qgrid{ display:grid; grid-template-columns:1fr 1fr; gap:22px 56px; }
+.q{ display:flex; flex-direction:column; gap:6px; border-left:4px solid var(--cyan); padding-left:20px; }
+.q.m{ border-left-color:var(--mag); } .q.y{ border-left-color:var(--yel); }
+.q h3{ font-size:28px; }
+#spar .row .col{ gap:16px; } #spar .row .col .body{ font-size:26px; line-height:1.35; } #spar .row .col .small{ font-size:23px; } #spar .row .col table{ font-size:22px!important; } #spar .row .col td, #spar .row .col th{ padding:7px 20px 7px 0; }
+.q p{ font-size:24px; line-height:1.35; color:var(--body); }
+
+.cgrid{display:grid;grid-template-columns:repeat(3,500px);gap:14px 34px;margin-top:6px}.ctile{margin:0}.ctile figcaption{font:600 22px Archivo,sans-serif;color:#e8f6ff;margin-top:6px}
+.live{position:relative;flex:none;border-radius:16px;overflow:hidden;border:2px solid #2EE6F2;background:#07090F;box-shadow:0 0 24px rgba(46,230,242,.25)}
+.live iframe{border:0;display:block;background:#fff}
+.newtab{position:absolute;right:10px;bottom:10px;font:600 18px Archivo,sans-serif;color:#0C0A12;background:#2EE6F2;padding:6px 14px;border-radius:20px;text-decoration:none;opacity:.85}
+#nav{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:9;font:600 14px Archivo,sans-serif;color:#cfe}
+#nav button{font:600 14px Archivo,sans-serif;background:rgba(6,38,45,.85);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:6px 12px;cursor:pointer}
+#notes{position:fixed;left:12px;right:12px;bottom:56px;max-height:34vh;overflow:auto;background:rgba(6,20,26,.95);color:#e6f2f2;font:16px/1.5 Archivo,sans-serif;padding:14px 18px;border-radius:12px;border:1px solid #2EE6F2;z-index:9;display:none}
+#notes.on{display:block}
+body.editing #deck>section [data-ed]{outline:1px dashed rgba(46,230,242,.55);outline-offset:3px;cursor:text}
+body.editing #deck>section [data-ed]:focus{outline:2px solid #FFD400;background:rgba(255,212,0,.06)}
+body.editing #notes{outline:2px dashed #FFD400}
+#nav button.ed-on{background:#FFD400;color:#0C0A12}
+#edbar{position:fixed;left:14px;bottom:12px;display:none;gap:6px;z-index:9;font:600 13px Archivo,sans-serif;color:#cfe;align-items:center}
+body.editing #edbar{display:flex}
+#edbar button{font:600 14px Archivo,sans-serif;background:rgba(6,38,45,.9);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:6px 12px;cursor:pointer}
+</style></head><body>
+<div id="stage"><div id="deck">
+<section id="cover" style="justify-content:space-between">
+<img src="img/wave_bg.png" alt="Breaking ocean wave" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover">
+<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(90deg, rgba(0,92,112,.94) 0%, rgba(0,92,112,.82) 42%, rgba(0,92,112,.15) 72%, rgba(0,92,112,0) 100%)"></div>
+<img class="halo rise" style="width:262px;height:100px" src="img/halo.png" alt="Project Halo">
+<div style="display:flex;flex-direction:column;gap:40px;width:880px">
+<h1 class="rise d1" style="font-size:130px">Why does it rock?</h1>
+<p class="lead rise d2">Parametric resonance at the cut-off of a wave flume</p>
+</div>
+<div class="rise d3" style="display:flex;flex-direction:column;gap:28px"><p class="body" style="color:var(--ink)">Dana Tothova · 17/12/2026</p><img class="partners" src="img/partners.png" alt="Partners: UNSW, USP, Government of Fiji, Swire Shipping"></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+<iframe class="xembed" sandbox="allow-scripts" style="position:absolute;left:960px;top:230px;width:700px;height:540px;border:0;background:transparent" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{width:100%;height:100%;display:block}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+/* stylised mangrove: prop roots arching into the deck, short trunk, leafy crown */
+function mangrove(x,cx,by,s,seed){let r=seed*9301+49297;const rnd=()=&gt;{r=(r*9301+49297)%233280;return r/233280};
+ const th=s*0.62,tw=s*0.075,trunk=&#x27;#9a6a2e&#x27;,dark=&#x27;#6e4a1f&#x27;;
+ /* roots */
+ x.strokeStyle=trunk;x.lineCap=&#x27;round&#x27;;const nr=9;for(let i=0;i&lt;nr;i++){const u=(i/(nr-1))*2-1,ex=cx+u*s*0.62,sy=by-th*(0.25+0.35*(1-Math.abs(u))),c1x=cx+u*s*0.18,c1y=by-th*0.75;
+  x.lineWidth=Math.max(1,s*0.035*(1-0.5*Math.abs(u)));x.beginPath();x.moveTo(cx+u*tw*0.6,sy);x.quadraticCurveTo(c1x+u*s*0.25,c1y-s*0.02,ex,by);x.stroke();
+  if(Math.abs(u)&gt;0.3){x.lineWidth=Math.max(0.8,s*0.018);x.beginPath();const mx=cx+u*s*0.38,my=by-th*0.32;x.moveTo(mx,my);x.quadraticCurveTo(mx+u*s*0.06,my+th*0.12,mx+u*s*0.1*rnd(),by);x.stroke()}}
+ /* trunk with a slight lean and fork */
+ x.fillStyle=trunk;x.beginPath();x.moveTo(cx-tw,by-th*0.55);x.quadraticCurveTo(cx-tw*1.4,by-th*1.05,cx-tw*0.5,by-th*1.45);x.lineTo(cx+tw*0.7,by-th*1.45);x.quadraticCurveTo(cx+tw*0.4,by-th*1.0,cx+tw,by-th*0.55);x.closePath();x.fill();
+ x.strokeStyle=trunk;x.lineWidth=Math.max(1.2,s*0.045);x.beginPath();x.moveTo(cx,by-th*1.35);x.quadraticCurveTo(cx-s*0.12,by-th*1.6,cx-s*0.22,by-th*1.75);x.moveTo(cx,by-th*1.35);x.quadraticCurveTo(cx+s*0.12,by-th*1.62,cx+s*0.24,by-th*1.7);x.stroke();
+ /* crown: overlapping leaf clusters, back to front */
+ const cy=by-th*1.75-s*0.22,cols=[&#x27;#1f8f2c&#x27;,&#x27;#2ea836&#x27;,&#x27;#46c23a&#x27;,&#x27;#6dd64a&#x27;,&#x27;#8fe05a&#x27;];
+ const blobs=[[-0.34,0.05,0.30],[0.32,0.02,0.32],[0,-0.16,0.36],[-0.14,0.12,0.28],[0.16,0.14,0.28],[-0.42,-0.08,0.2],[0.44,-0.1,0.22]];
+ for(let L=0;L&lt;cols.length;L++){x.fillStyle=cols[L];for(const [bx,byy,br] of blobs){const n=10;for(let k=0;k&lt;n;k++){const a=rnd()*6.2832,rr=br*s*Math.sqrt(rnd())*(1-L*0.12),lx=cx+bx*s+Math.cos(a)*rr,ly=cy+byy*s+Math.sin(a)*rr*0.8-L*s*0.012,lw=s*(0.085-L*0.007),ang=rnd()*3.1416;x.beginPath();x.ellipse(lx,ly,lw,lw*0.55,ang,0,6.2832);x.fill()}}}}
+
+const c=document.getElementById(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);let W,H,t0=performance.now();
+function fit(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}addEventListener(&#x27;resize&#x27;,fit);fit();
+const fc=0.705,Tb=12;
+function frame(now){requestAnimationFrame(frame);if(c.clientWidth!==W||c.clientHeight!==H)fit();if(W&lt;20||H&lt;20)return;try{draw(now)}catch(e){}}
+function draw(now){const t=(now-t0)/1000;x.clearRect(0,0,W,H);x.fillStyle=&#x27;rgba(4,24,32,.72)&#x27;;x.beginPath();x.roundRect(4,4,W-8,H-8,24);x.fill();
+ const L=W*0.12,R=W*0.88,wid=R-L,bed=H*0.9,sw=H*0.5,dep=bed-sw,env=0.5+0.5*Math.cos(2*Math.PI*t/Tb),A=dep*0.42*(0.15+0.85*env),ph=Math.cos(2*Math.PI*fc*t);
+ const eta=u=&gt;A*Math.cos(2*Math.PI*u)*ph;
+ /* EQ glow bars = the water surface */
+ const N=34;for(let i=0;i&lt;N;i++){const u=(i+0.5)/N,y0=sw-eta(u),x0=L+u*wid,bw=wid/N*0.62,hh=bed-y0;
+  const k=Math.max(0,Math.min(1,(sw-y0)/(dep*0.42)*0.5+0.5)),r=Math.round(46+(255-46)*k),g=Math.round(230+(63-230)*k),b=Math.round(242+(180-242)*k);
+  const gr=x.createLinearGradient(0,y0,0,bed);gr.addColorStop(0,`rgba(${r},${g},${b},.95)`);gr.addColorStop(1,`rgba(${r},${g},${b},.08)`);x.fillStyle=gr;
+  x.shadowColor=`rgb(${r},${g},${b})`;x.shadowBlur=14;x.fillRect(x0-bw/2,y0,bw,hh);x.shadowBlur=0;
+  x.fillStyle=&#x27;#fff&#x27;;x.fillRect(x0-bw/2,y0-3,bw,3)}
+ /* flume walls and floor */
+ x.strokeStyle=&#x27;#ff3fb4&#x27;;x.lineWidth=6;x.shadowColor=&#x27;#ff3fb4&#x27;;x.shadowBlur=16;x.beginPath();x.moveTo(L-6,H*0.12);x.lineTo(L-6,bed+4);x.lineTo(R+6,bed+4);x.lineTo(R+6,H*0.12);x.stroke();x.shadowBlur=0;
+ /* a float rocking on the slope near the wall */
+ const u=0.16,yy=sw-eta(u),sl=-(A*2*Math.PI/wid)*Math.sin(2*Math.PI*u)*ph,ang=Math.max(-0.4,Math.min(0.4,Math.atan(sl)*0.6)),bx=L+u*wid;
+ x.save();x.translate(bx+8,yy-4);x.rotate(ang);x.lineCap=&#x27;round&#x27;;
+ /* floating pontoon with a mangrove */
+ x.fillStyle=&#x27;#cfd8dc&#x27;;x.shadowColor=&#x27;#2EE6F2&#x27;;x.shadowBlur=10;x.beginPath();x.roundRect(-44,-6,88,16,4);x.fill();x.shadowBlur=0;
+ x.fillStyle=&#x27;#6d4c41&#x27;;x.fillRect(-30,-20,60,14);
+ mangrove(x,0,-20,60,2);
+ x.restore();x.shadowBlur=0;
+
+
+
+}requestAnimationFrame(frame);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe>
+
+</section>
+
+<section id="reel" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#reel{gap:16px;padding-top:56px;padding-bottom:36px}#reel>*{flex-shrink:0}</style>
+<h2 style="font-size:56px;align-self:flex-start">Not as Cool as The Thing</h2>
+<p class="lead" style="font-size:32px;font-weight:700;color:var(--mag);margin-top:-8px">Not a parametric resonance</p>
+<div class="row" style="gap:56px;flex:none;align-items:stretch">
+<div style="display:flex;flex-direction:column;gap:12px;flex:none"><div class="live" style="width:476px;height:800px;background:#fff"><iframe data-src="https://www.instagram.com/reel/DgbctP_RVZ-/embed" title="Instagram reel by chris.whitey" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" style="width:476px;height:800px;border:0"></iframe></div>
+<a href="https://www.instagram.com/chris.whitey/reel/DgbctP_RVZ-/" target="_blank" style="font:600 20px Archivo,Arial,sans-serif;color:var(--cyan)">Reel: @chris.whitey on Instagram ↗</a></div>
+<div id="reelNews" style="flex:none;position:relative;width:1010px;height:800px"><img src="img/news1.png" alt="SURFER news headline, 8 Dec 2025: Surfers Baffled by Ocean Vortex: ‘A Wave That Shouldn’t Exist’" style="position:absolute;left:0;top:0;width:1010px;height:auto;border-radius:12px;display:block"><div style="position:absolute;left:0;bottom:0;height:360px"><img src="img/news2.png" alt="ABC news, 12 Dec 2025: Surfers find ‘earthquake wave’ off Western Australia’s remote south coast; photo of the wave breaking on a shallow reef" style="height:360px;width:auto;border-radius:12px;display:block"><a class="newtab" href="https://www.abc.net.au/news/2025-12-12/decade-long-search-for-unique-wa-big-wave/106133082" target="_blank" style="right:auto;left:12px;bottom:30px;opacity:.95">Watch on ABC News ↗</a></div><img src="img/news3.png" alt="ABC news photo: the wave spouting on the reef; Prof. Charitha Pattiaratchi (UWA Oceans Institute): shallow water surrounded by deep water, deep ocean water coming up to a reef very quickly" style="position:absolute;right:0;bottom:0;height:510px;width:auto;border-radius:12px;display:block;box-shadow:0 8px 28px rgba(0,0,0,.45)"></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="video2" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow" style="color:var(--ink)">The observation · <span class="hm">trapped wave · evanescent mode</span>, below the cut-off</p>
+<h2 style="font-size:48px;white-space:nowrap">Should I stay or should I go? <span class="hm" style="margin-left:12px">It stays, and grows large.</span></h2>
+<div class="row" style="gap:40px;align-items:center;margin-top:8px">
+<video src="video/freak_clip.mp4" poster="video/freak_still.jpg" controls preload="metadata" playsinline aria-label="Trapped wave clip (GX010161, 3:30–3:50), with sound" style="outline:4px solid var(--mag);outline-offset:4px;display:block;flex:none;width:960px;height:540px;object-fit:cover;border-radius:12px;background:#000"></video>
+<div class="col" style="gap:14px">
+<p class="eq" style="font-size:34px">k<span class="sub">x</span>² = K² − k<span class="sub">c</span>² &lt; 0</p>
+<p class="body" style="font-size:22px">ω² = g K tanh(K h), &nbsp;k<span class="sub">c</span> = 2π/W for n = 2</p>
+<p class="body" style="font-size:22px"><span class="hl">Above the cut-off:</span> k<span class="sub">x</span> is real, so the cross-wave travels along the flume and back: a progressive cross-wave.</p>
+<p class="body" style="font-size:22px"><span class="hm">Below the cut-off:</span> k<span class="sub">x</span> = iκ, so it decays as e<span class="sup">−κx</span> and stays trapped at the paddle.</p>
+<p class="body hm" style="font-size:26px">→ k<span class="sub">x</span> = iκ, &nbsp;η ∝ e<span class="sup">−κx</span>: evanescent mode</p>
+<p class="body" style="font-size:22px"><span class="hy">h = 1.0 m, f = 1.41 Hz:</span> f/2 = 0.705 Hz sits just below the n = 2 cut-off f<span class="sub">c</span> = 0.7106 Hz, so <span class="hm">k<span class="sub">x</span> is imaginary</span>. At 1 m it is always trapped: reaching the cut-off would need 1.42 Hz, beyond the wavemaker’s 1.41 Hz.</p>
+<p class="small" style="font-size:19px">Decay length 1/κ ≈ 2.9 m.</p>
+</div>
+</div>
+<style>#video2{gap:16px;padding-top:88px;padding-bottom:56px}#video2>*{flex-shrink:0}#video2 .row{flex:none}</style>
+<div class="row" style="gap:40px">
+<div class="col" style="gap:6px;border-top:4px solid var(--yel);padding-top:12px"><h3 style="font-size:24px">Not the minimum depth: the maximum</h3><p class="body" style="font-size:22px;line-height:1.3">At first this looked like crazy serendipity, as if 1 m were the minimum depth that triggers it. It is the opposite. Deeper water raises the cut-off f<span class="sub">c</span>, so f/2 would need a paddle above 1.41 Hz, the wavemaker’s limit: 1 m is about the deepest we can reach. Shallower depths work with a lower paddle frequency. If it grows, it shows within a 300 s run: ×10 every 1–1.5 min.</p></div>
+<div class="col" style="gap:6px;border-top:4px solid var(--cyan);padding-top:12px"><h3 style="font-size:24px">Why 3 m across and not 3.14 m?</h3><p class="body" style="font-size:22px;line-height:1.3">A free wave at 0.705 Hz in deep water is g/(2πf²) ≈ 3.14 m long. Across the flume the walls set the length instead: n = 2 is one full wavelength, W = 3 m. At h = 1 m the cross-wave is intermediate (k<span class="sub">c</span>h = 2.09), so 0.705 Hz gives ≈ 3.04 m: just longer than the 3 m that fits, hence just below cut-off, and it stays. The width of the flume (3 m) is not a multiple of the primary’s 0.79 m: the coupling is seen in time (f → f/2), but not in space (flume width ≠ 3.14 m).</p></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="video" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow" style="color:var(--ink)">The observation · <span class="hl">progressive cross-wave · propagating mode</span>, above the cut-off · Get ready to be mesmerised</p>
+<h2 style="font-size:48px;white-space:nowrap">Should I stay or should I go? <span class="hl" style="margin-left:12px">It goes.</span></h2>
+<div class="row" style="gap:40px;align-items:center;margin-top:8px">
+<video src="video/cw_clip.mp4" poster="video/cw_still.jpg" controls preload="metadata" playsinline muted aria-label="GoPro clip of the WRL flume: the n = 2 cross-wave sloshing across the flume near the wavemaker" style="outline:4px solid var(--cyan);outline-offset:4px;display:block;flex:none;width:1120px;height:630px;object-fit:cover;border-radius:12px;background:#000"></video>
+<div class="col" style="gap:14px">
+<p class="eq" style="font-size:34px">k<span class="sub">x</span>² = K² − k<span class="sub">c</span>²</p>
+<p class="body" style="font-size:22px">ω² = g K tanh(K h), &nbsp;k<span class="sub">c</span> = 2π/W for n = 2</p>
+<p class="body" style="font-size:22px"><span class="hl">Above the cut-off:</span> k<span class="sub">x</span> is real, so the cross-wave travels along the flume and back: a progressive cross-wave.</p>
+<p class="body" style="font-size:22px"><span class="hm">Below the cut-off:</span> k<span class="sub">x</span> = iκ, so it decays as e<span class="sup">−κx</span> and stays trapped at the paddle.</p>
+<p class="body hl" style="font-size:26px">→ k<span class="sub">x</span> real, &nbsp;η ∝ cos(k<span class="sub">x</span>x − ωt): propagating mode</p>
+<p class="body" style="font-size:22px"><span class="hy">Only seen in the second set of experiments (Dec 2026). Filmed at h = 0.84 m, F = 1.385 Hz (A = 0.04), paddle frequency lowered to match the smaller depth:</span> f/2 still sat just above f<span class="sub">c</span>, so the cross-wave leaks down the flume instead of piling up at the paddle. Less spillage, so the wavemaker could stay on.</p>
+<p class="small" style="font-size:19px">Centre-max to wall-max = π/k<span class="sub">x</span>, half the along-flume wavelength. f<span class="sub">c</span> = 0.7003 Hz at W = 3 m, h = 0.84 m (0.7106 Hz at h = 1 m).</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="setup">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#setup{gap:18px}#setup>*{flex-shrink:0}#setup .big{font-size:56px}</style>
+<p class="eyebrow">The original set-up · Nov 2026</p>
+<h2>A 30 m flume, one frequency in, half of it out</h2>
+<div class="nums">
+<div class="num"><p class="big">30 × 3 m</p><p class="cap">flume length × width; walls 1.3 m; wavemaker at one end, beach at the other</p></div>
+<div class="num"><p class="big">h = 1.0 m</p><p class="cap">water depth</p></div>
+<div class="num y"><p class="big">f = 1.41 Hz</p><p class="cap">paddle frequency; the wavemaker’s maximum, set in 0.01 Hz steps</p></div>
+<div class="num m"><p class="big">≈ 0.705 Hz</p><p class="cap">cross-wave frequency while forced: f/2, mode n = 2 across the flume</p></div>
+</div>
+<svg viewBox="0 0 1560 190" width="1560" height="190" style="display:block;overflow:visible"><rect x="70" y="30" width="1450" height="120" fill="rgba(46,230,242,.10)" stroke="#EEEAF6" stroke-width="3"/><polygon points="1326.6666666666667,30 1520,30 1520,150 1326.6666666666667,150" fill="rgba(201,180,138,.45)"/><text x="1423.3333333333335" y="98.0" fill="#EEEAF6" font-size="22" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">beach</text><rect x="56" y="30" width="14" height="120" fill="#F2EE4A"/><text x="46" y="90.0" fill="#F2EE4A" font-size="22" font-weight="700" text-anchor="middle" transform="rotate(-90 46 90.0)" style="font-family:Archivo,Arial,sans-serif">wavemaker</text><circle cx="131.335" cy="90.0" r="9" fill="#2EE6F2" stroke="#fff" stroke-width="2"/><circle cx="197.50333333333333" cy="90.0" r="9" fill="#2EE6F2" stroke="#fff" stroke-width="2"/><circle cx="263.33333333333337" cy="90.0" r="9" fill="#2EE6F2" stroke="#fff" stroke-width="2"/><circle cx="1109.1666666666667" cy="90.0" r="9" fill="#FF4FB8" stroke="#fff" stroke-width="2"/><circle cx="1181.6666666666667" cy="90.0" r="9" fill="#FF4FB8" stroke="#fff" stroke-width="2"/><circle cx="1254.1666666666667" cy="90.0" r="9" fill="#FF4FB8" stroke="#fff" stroke-width="2"/><line x1="70.0" y1="150" x2="70.0" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="70.0" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">0 m</text><line x1="311.6666666666667" y1="150" x2="311.6666666666667" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="311.6666666666667" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">5 m</text><line x1="553.3333333333334" y1="150" x2="553.3333333333334" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="553.3333333333334" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">10 m</text><line x1="795.0" y1="150" x2="795.0" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="795.0" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">15 m</text><line x1="1036.6666666666667" y1="150" x2="1036.6666666666667" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="1036.6666666666667" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">20 m</text><line x1="1278.3333333333335" y1="150" x2="1278.3333333333335" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="1278.3333333333335" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">25 m</text><line x1="1520.0" y1="150" x2="1520.0" y2="158" stroke="#A8C6CE" stroke-width="2"/><text x="1520.0" y="180" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">30 m</text><text x="1520" y="20" fill="#A8C6CE" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">plan view, 30 m × 3 m</text><text x="195.66666666666669" y="56" fill="#2EE6F2" font-size="21" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">Upwave 3-probe array</text><text x="1181.6666666666667" y="56" fill="#FF4FB8" font-size="21" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">Downwave 3-probe array</text><text x="131.3" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">U1</text><text x="197.5" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">U2</text><text x="263.3" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">U3</text><text x="1109.2" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">D1</text><text x="1181.7" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">D2</text><text x="1254.2" y="138" fill="#EEEAF6" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">D3</text><g><rect x="664.6" y="41.6" width="48.0" height="96.7" rx="6" fill="#C9B48A" stroke="#fff" stroke-width="2"/><line x1="688.7" y1="90.0" x2="707.8" y2="98.9" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="698.0" y2="116.6" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="682.8" y2="118.6" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="671.0" y2="103.9" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="669.6" y2="81.1" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="679.4" y2="63.4" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="694.6" y2="61.4" stroke="#7a4b2a" stroke-width="3"/><line x1="688.7" y1="90.0" x2="706.4" y2="76.1" stroke="#7a4b2a" stroke-width="3"/><circle cx="676.7" cy="84.0" r="13" fill="#2f9a3e"/><circle cx="700.7" cy="83.0" r="13" fill="#3fae4a"/><circle cx="678.7" cy="98.0" r="12" fill="#3fae4a"/><circle cx="699.7" cy="97.0" r="12" fill="#2f9a3e"/><circle cx="688.7" cy="90.0" r="14" fill="#4cc257"/><text x="688.7" y="22" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">floating mangrove pontoon</text></g></svg>
+<p class="body" style="margin:0;font-size:24px">Six probes at 100 Hz in two 3-probe arrays: <span class="hl">Upwave 1–3</span> near the wavemaker, <span class="hm">Downwave 1–3</span> near the beach. Two long runs, A (2552 s) and B (11 793 s), wavemaker in bursts.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="setup2">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#setup2{gap:24px;padding-top:96px}#setup2>*{flex-shrink:0}#setup2 .big{font-size:48px}#setup2 .cap{font-size:22px}</style>
+<p class="eyebrow">The new set-up · Dec 2026 · <span class="hm">experiments still running: results so far</span></p>
+<h2>Ten probes, nine depths, 300 s runs</h2>
+<div class="nums">
+<div class="num"><p class="big">10 + P0</p><p class="cap">probes at 1000 Hz, plus the paddle’s own probe (HR Wallingford)</p></div>
+<div class="num y"><p class="big">0.80–1.00 m</p><p class="cap">9 depths, moving the cut-off f<span class="sub">c</span> from 0.697 to 0.711 Hz</p></div>
+<div class="num"><p class="big">1.36–1.43 Hz</p><p class="cap">paddle frequency (1.00 and 1.30 Hz as off-resonance checks)</p></div>
+<div class="num m"><p class="big">A 0.01–0.05</p><p class="cap">paddle amplitude; ≈ 65 runs so far, ≈ 300 s each (paddle on ≈ 295 s)</p></div>
+</div>
+<svg viewBox="0 0 1560 150" width="1560" height="150" style="display:block;overflow:visible"><rect x="70" y="30" width="1450" height="80" fill="rgba(46,230,242,.10)" stroke="#EEEAF6" stroke-width="3"/><polygon points="1326.6666666666667,30 1520,30 1520,110 1326.6666666666667,110" fill="rgba(201,180,138,.45)"/><text x="1423.3333333333335" y="78.0" fill="#EEEAF6" font-size="22" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">beach</text><rect x="56" y="30" width="14" height="80" fill="#F2EE4A"/><text x="46" y="70.0" fill="#F2EE4A" font-size="22" font-weight="700" text-anchor="middle" transform="rotate(-90 46 70.0)" style="font-family:Archivo,Arial,sans-serif">wavemaker</text><rect x="70.0" y="24" width="444.66666666666663" height="92" fill="none" stroke="#F2EE4A" stroke-dasharray="8 6" stroke-width="2"/><text x="522.6666666666666" y="20" fill="#F2EE4A" font-size="20" style="font-family:Archivo,Arial,sans-serif">zoomed below</text><circle cx="153.66500000000002" cy="70.0" r="9" fill="#0000FF" stroke="#fff" stroke-width="2"/><circle cx="218.19" cy="70.0" r="9" fill="#FF0000" stroke="#fff" stroke-width="2"/><circle cx="369.3283333333333" cy="60.85333333333334" r="9" fill="#00CC00" stroke="#fff" stroke-width="2"/><circle cx="370.24666666666667" cy="48.906666666666666" r="9" fill="#FF00FF" stroke="#fff" stroke-width="2"/><circle cx="374.2583333333333" cy="48.906666666666666" r="9" fill="#00FFFF" stroke="#fff" stroke-width="2"/><circle cx="380.25166666666667" cy="48.906666666666666" r="9" fill="#FF8000" stroke="#fff" stroke-width="2"/><circle cx="369.3283333333333" cy="30.45333333333333" r="9" fill="#000000" stroke="#fff" stroke-width="2"/><circle cx="375.66" cy="69.65333333333334" r="9" fill="#8000FF" stroke="#fff" stroke-width="2"/><circle cx="434.1916666666667" cy="70.10666666666667" r="9" fill="#994D00" stroke="#fff" stroke-width="2"/><circle cx="482.1383333333333" cy="70.56" r="9" fill="#808080" stroke="#fff" stroke-width="2"/><line x1="70.0" y1="110" x2="70.0" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="70.0" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">0 m</text><line x1="311.6666666666667" y1="110" x2="311.6666666666667" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="311.6666666666667" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">5 m</text><line x1="553.3333333333334" y1="110" x2="553.3333333333334" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="553.3333333333334" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">10 m</text><line x1="795.0" y1="110" x2="795.0" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="795.0" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">15 m</text><line x1="1036.6666666666667" y1="110" x2="1036.6666666666667" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="1036.6666666666667" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">20 m</text><line x1="1278.3333333333335" y1="110" x2="1278.3333333333335" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="1278.3333333333335" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">25 m</text><line x1="1520.0" y1="110" x2="1520.0" y2="118" stroke="#A8C6CE" stroke-width="2"/><text x="1520.0" y="140" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">30 m</text><text x="1520" y="20" fill="#A8C6CE" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">plan view, 30 m × 3 m</text></svg><svg viewBox="0 0 1560 420" width="1560" height="420" style="display:block;overflow:visible"><defs><marker id="zarr" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#F2EE4A"/></marker></defs><rect x="46" y="26" width="1482" height="346" fill="none" stroke="#F2EE4A" stroke-width="2.5" stroke-dasharray="10 7"/><line x1="70" y1="-58" x2="46" y2="26" stroke="#F2EE4A" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/><line x1="514.7" y1="-58" x2="1528" y2="26" stroke="#F2EE4A" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/><line x1="292.3" y1="-54" x2="552.3" y2="20" stroke="#F2EE4A" stroke-width="4" marker-end="url(#zarr)"/><rect x="70" y="34" width="1450" height="330" fill="rgba(46,230,242,.10)" stroke="#EEEAF6" stroke-width="3"/><rect x="54" y="34" width="16" height="330" fill="#F2EE4A"/><line x1="70" y1="281.5" x2="1520" y2="281.5" stroke="#FF4FB8" stroke-width="2" stroke-dasharray="10 8" opacity=".8"/><line x1="70" y1="116.5" x2="1520" y2="116.5" stroke="#FF4FB8" stroke-width="2" stroke-dasharray="10 8" opacity=".8"/><line x1="70" y1="199.0" x2="1520" y2="199.0" stroke="#A8C6CE" stroke-width="1.5" stroke-dasharray="3 6"/><text x="1512" y="108.5" fill="#FF4FB8" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">n = 2 node (y = 2.25 m)</text><text x="1512" y="273.5" fill="#FF4FB8" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">n = 2 node (y = 0.75 m)</text><text x="779.2391304347827" y="191.0" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">centreline (antinode)</text><circle cx="62" cy="199.0" r="11" fill="#008080" stroke="#fff" stroke-width="2.5"/><text x="110" y="241.0" fill="#EEEAF6" font-size="20" font-weight="700" style="font-family:Archivo,Arial,sans-serif">P0 paddle probe</text><circle cx="342.8206521739131" cy="199.0" r="11" fill="#0000FF" stroke="#fff" stroke-width="2.5"/><text x="342.8206521739131" y="177.0" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P1</text><circle cx="553.2282608695652" cy="199.0" r="11" fill="#FF0000" stroke="#fff" stroke-width="2.5"/><text x="553.2282608695652" y="177.0" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P2</text><circle cx="1046.070652173913" cy="161.27" r="11" fill="#00CC00" stroke="#fff" stroke-width="2.5"/><text x="1016.070652173913" y="167.27" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">P3</text><circle cx="1049.0652173913045" cy="111.99000000000001" r="11" fill="#FF00FF" stroke="#fff" stroke-width="2.5"/><text x="1015.0652173913045" y="93.99000000000001" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">P4</text><circle cx="1062.146739130435" cy="111.99000000000001" r="11" fill="#00FFFF" stroke="#fff" stroke-width="2.5"/><text x="1062.146739130435" y="89.99000000000001" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P5</text><circle cx="1081.6902173913045" cy="111.99000000000001" r="11" fill="#FF8000" stroke="#fff" stroke-width="2.5"/><text x="1115.6902173913045" y="93.99000000000001" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="start" style="font-family:Archivo,Arial,sans-serif">P6</text><circle cx="1046.070652173913" cy="35.86999999999999" r="11" fill="#000000" stroke="#fff" stroke-width="2.5"/><text x="1046.070652173913" y="65.86999999999999" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P7</text><circle cx="1066.717391304348" cy="197.57000000000002" r="11" fill="#8000FF" stroke="#fff" stroke-width="2.5"/><text x="1066.717391304348" y="235.57000000000002" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P8</text><circle cx="1257.5815217391307" cy="199.44" r="11" fill="#994D00" stroke="#fff" stroke-width="2.5"/><text x="1257.5815217391307" y="177.44" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P9</text><circle cx="1413.929347826087" cy="201.31" r="11" fill="#808080" stroke="#fff" stroke-width="2.5"/><text x="1413.929347826087" y="179.31" fill="#EEEAF6" font-size="20" font-weight="700" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">P10</text><line x1="70.0" y1="364" x2="70.0" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="70.0" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">0 m</text><line x1="227.60869565217394" y1="364" x2="227.60869565217394" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="227.60869565217394" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">1 m</text><line x1="385.21739130434787" y1="364" x2="385.21739130434787" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="385.21739130434787" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">2 m</text><line x1="542.8260869565217" y1="364" x2="542.8260869565217" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="542.8260869565217" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">3 m</text><line x1="700.4347826086957" y1="364" x2="700.4347826086957" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="700.4347826086957" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">4 m</text><line x1="858.0434782608697" y1="364" x2="858.0434782608697" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="858.0434782608697" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">5 m</text><line x1="1015.6521739130436" y1="364" x2="1015.6521739130436" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="1015.6521739130436" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">6 m</text><line x1="1173.2608695652175" y1="364" x2="1173.2608695652175" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="1173.2608695652175" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">7 m</text><line x1="1330.8695652173915" y1="364" x2="1330.8695652173915" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="1330.8695652173915" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">8 m</text><line x1="1488.4782608695655" y1="364" x2="1488.4782608695655" y2="372" stroke="#A8C6CE" stroke-width="2"/><text x="1488.4782608695655" y="394" fill="#A8C6CE" font-size="19" text-anchor="middle" style="font-family:Archivo,Arial,sans-serif">9 m</text><text x="36" y="370.0" fill="#A8C6CE" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">0</text><text x="36" y="205.0" fill="#A8C6CE" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">1.5</text><text x="36" y="40.0" fill="#A8C6CE" font-size="19" text-anchor="end" style="font-family:Archivo,Arial,sans-serif">3</text><text x="70" y="422" fill="#A8C6CE" font-size="19" style="font-family:Archivo,Arial,sans-serif">x (m) from the paddle; y (m) across. P4–P6: Mansard &amp; Funke 3-probe array (spacings 0.083, 0.207 m for L ≈ 0.81 m) on the n = 2 node, so the cross-wave drops out and</text><text x="70" y="446.0" fill="#A8C6CE" font-size="19" style="font-family:Archivo,Arial,sans-serif">the incident and reflected primary can be separated. P7 at the wall and P8 on the centreline see the cross-wave at full strength (P3 ≈ 74 %).</text></svg>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="question" class="statement">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">The questions</p>
+<style>#question{gap:18px}#question>*{flex-shrink:0}#question .qg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px 32px;width:100%}#question .qcard{border-top:4px solid var(--cyan);padding-top:10px;text-align:left}#question .qcard.mg{border-color:var(--mag)}#question .qcard.ye{border-color:var(--yel)}#question .qt{margin:0 0 4px;font-size:28px;font-weight:800;color:var(--ink)}#question .qb{margin:0;font-size:22px;line-height:1.3;color:var(--body)}</style><h1 style="font-size:64px">How does a wave along the flume pump a wave across it, and why does it keep coming back?</h1>
+<p class="lead" style="font-size:30px;margin:0">Nothing in the forcing is transverse. Nothing in the forcing is at 0.705 Hz.</p>
+<div class="qg"><div class="qcard cy"><p class="qt">Beats</p><p class="qb">Why does the free cross-wave rise and fall every ≈ 178 s (and ≈ 84 s near the beach)? Which two modes are beating?</p></div><div class="qcard mg"><p class="qt">Stay or go: evanescence</p><p class="qb">Below the cut-off, is it trapped at the paddle, and how fast does it decay along the flume? Above, does it travel down and back?</p></div><div class="qcard ye"><p class="qt">Thresholds: the tongue</p><p class="qb">At each depth: the minimum paddle amplitude that triggers it, and the lowest and highest paddle frequency that still do?</p></div><div class="qcard cy"><p class="qt">Growth and time to instability</p><p class="qb">How fast does it grow (σ), and how long until it shows? Is that set by the seed, the detuning or the forcing?</p></div><div class="qcard mg"><p class="qt">Damping</p><p class="qb">How long does it ring after the paddle stops (Q ≈ 1250?), and what damps it: walls, beach, paddle?</p></div><div class="qcard ye"><p class="qt">Ideal vs imperfect</p><p class="qb">Which features would a perfect rectangular flume show, and which need an imperfection?</p></div><div class="qcard cy"><p class="qt">Depth</p><p class="qb">Does lowering the water move the cut-off, the tongue and the onset the way theory says?</p></div><div class="qcard mg"><p class="qt">How big</p><p class="qb">How much larger than the primary does it get (amplification), and what stops it growing?</p></div><div class="qcard ye"><p class="qt">Other modes</p><p class="qb">n = 1 (2:1, F ≈ 0.90 Hz): does it appear in longer runs? n = 3 can’t be pumped 2:1 here (needs 1.76 Hz): does it appear 1:1, with the paddle at ≈ 0.88 Hz?</p></div></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="swing">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#swing>*{flex-shrink:0}#swing .col{gap:8px}#swing .col .body{font-size:22px;line-height:1.28;margin:0}</style>
+<p class="eyebrow">Parametric resonance</p>
+<h2>Pump a swing at twice its frequency</h2>
+<div class="row">
+<div class="col">
+<p class="body">Stand up at the bottom, squat at the top: the pendulum length changes <span class="hy">twice per swing</span>.</p>
+<p class="eq" style="font-size:28px">ω₀ = √(g/L) &nbsp;→&nbsp; pump at 2ω₀</p>
+<p class="body"><b>Resonant frequency:</b> f₀ = (1/2π)√(g/L); pump at <span class="hy">2f₀</span>. A 3 m trapeze: <span class="hm">f₀ = (1/2π)√(9.81/3) ≈ 0.29 Hz</span>, pump at <span class="hy">0.58 Hz</span>. In the flume: the cross-wave at <span class="hm">f₀ = 0.705 Hz</span>, the paddle at <span class="hy">1.41 Hz</span>.</p>
+<p class="body"><b>Bottom:</b> tension is largest, mg + mv²/L. Standing up shortens the pendulum against it: most work goes in.</p>
+<p class="body"><b>Top:</b> squat while tension is smallest, mg cos θ. The pendulum is longer again, and less energy comes back out.</p>
+<p class="body">Net gain every half swing: the amplitude grows exponentially from any small seed. No sideways push, not at the swing frequency.</p>
+<label style="display:flex;flex-direction:column;gap:6px;font:600 20px Archivo,Arial,sans-serif;color:var(--body)">Choose a demo<select id="swingPick" style="font:600 20px Archivo,Arial,sans-serif;background:#0C0A12;color:#fff;border:2px solid var(--cyan);border-radius:12px;padding:8px 12px" onchange="(function(v){var f=document.getElementById('swingFrame'),u='https://danitchka79.github.io/Parametric-Instability/?v='+Date.now()+'#'+v;f.dataset.src=u;f.src=u;})(this.value)"><option value="pop-person">Person on a trapeze</option><option value="pop-skate">Skater in a halfpipe</option><option value="pop-spring">Mass on a spring</option><option value="pop-flume">Wave-flume cross-wave</option><option value="pop-tongue">Flume: stability tongue</option><option value="pop-case-push">Parent pushing a kid (forced)</option><option value="pop-case-kap">Kapitza pendulum</option><option value="pop-case-far">Faraday waves</option><option value="pop-case-edge">Edge waves, beach cusps</option><option value="pop-case-roll">Parametric roll of a ship</option><option value="pop-case-hr">Heave–roll 2:1 (floating pontoon)</option><option value="pop-case-owc">OWC spar buoy</option><option value="pop-case-fowc">Fixed OWC (forced)</option><option value="pop-case-side">Side paddle (forced)</option><option value="full">Full tool + sloshing calculator (scroll)</option></select></label><a href="https://danitchka79.github.io/Parametric-Instability/" target="_blank" style="font:600 20px Archivo,Arial,sans-serif;color:var(--cyan)">Full tool online (GitHub) ↗</a>
+</div>
+<div class="live" style="width:1060px;height:660px"><iframe id="swingFrame" data-src="https://danitchka79.github.io/Parametric-Instability/#pop-person" title="live tool" allow="fullscreen" style="width:1060px;height:660px;transform:scale(1.0);transform-origin:0 0"></iframe></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="mathieu" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">One equation for all of them</p>
+<h2>The Mathieu equation and its tongues</h2>
+<div class="row">
+<div class="col">
+<p class="eq">u″ + 2ζ√a u′ + (a − 2q cos 2ωt) u = 0</p>
+<style>#mathieu{gap:20px}#mathieu>*{flex-shrink:0}#mathieu .row{align-items:flex-start}#mathieu .col{gap:14px}#mathieu .body{font-size:24px;line-height:1.3;margin:0}</style><p class="eq" style="font-size:24px;margin-top:-8px">from x″ + 2ζω₀x′ + ω₀²(1 + ε cos Ωt) x = 0; &nbsp;ω = Ω/2, ′ = d/d(ωt)</p>
+<p class="body"><span class="hl">a = (2ω₀/Ω)²</span> is the tuning: a = 1 when modulated at exactly twice the natural frequency.</p>
+<p class="body"><span class="hm">q = aε/2</span> is the modulation strength; ε is the fractional change of the stiffness or length.</p>
+<p class="body"><span class="hl">Floquet analysis:</span> step the solution through one forcing period from two starting states → monodromy matrix M. If <span class="hy">|tr M| &gt; 2</span>, one solution is multiplied by |μ| &gt; 1 every period and grows.</p>
+<p class="body">Doing this for every (a, q) draws the <span class="hm">stability chart</span>. Growth needs <span class="hy">|a − 1| &lt; q</span>; with damping, <span class="hy">ε &gt; 4ζ</span> at a&nbsp;=&nbsp;1.</p>
+</div>
+<div class="col" style="flex:0 0 760px;gap:8px;align-self:flex-start;margin-top:8px"><div style="position:relative;width:760px;height:500px"><img class="shot" src="img/stab_person_kapitza.png" alt="Mathieu stability chart with instability tongues at a = 1 and a = 4, the operating point, and the Kapitza stable region at a &lt; 0 in orange" style="width:760px;height:500px;"><span style="left:268px;top:85px;position:absolute;transform:translate(-50%,-50%);background:#0C0A12;color:#fff;font:600 19px Archivo,Arial,sans-serif;padding:3px 10px;border-radius:12px;border:1px solid #9d5cff;white-space:nowrap">tongue m = 1 · 2:1</span><span style="left:640px;top:85px;position:absolute;transform:translate(-50%,-50%);background:#0C0A12;color:#fff;font:600 19px Archivo,Arial,sans-serif;padding:3px 10px;border-radius:12px;border:1px solid #9d5cff;white-space:nowrap">tongue m = 2 · 1:1</span><span style="left:84px;top:190px;position:absolute;transform:translate(-50%,-50%) rotate(-90deg);background:#0C0A12;color:#FF8C00;font:600 16px Archivo,Arial,sans-serif;padding:2px 8px;border-radius:12px;border:1px solid #FF8C00;white-space:nowrap">Kapitza</span></div><p class="small" style="margin:0;font-size:21px;line-height:1.3">Purple = grows (|tr M| &gt; 2). Orange = Kapitza: upside down (a &lt; 0) but stabilised by fast shaking. Tongue m opens at a = m²: tongue 1 = modulated at twice the natural frequency (response at f/2); tongue 2 = at the same frequency. The dot is the WRL flume: tongue 1, cross-mode n = 2 (not the same number).</p></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="selfforce" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Why it grows</p>
+<h2>A push made of the wave itself</h2>
+<div class="row" style="gap:40px;align-items:stretch">
+<div class="col" style="flex:1;padding:14px 22px;border:2px solid rgba(255,255,255,.35);border-radius:14px"><p class="small" style="margin:0;color:var(--body)">Forced harmonic oscillator (continuous smooth push from outside)</p><p class="eq" style="font-size:36px;margin:4px 0 0">ü + ω₀² u = F cos ω₀t</p><p class="body" style="font-size:26px;margin:6px 0 0">→ u ≈ (F t / 2ω₀) sin ω₀t: grows <b>linearly</b>, even from u = 0</p></div>
+<div class="col" style="flex:1;padding:14px 22px;border:2px solid var(--mag);border-radius:14px"><p class="small" style="margin:0;color:var(--body)">Parametric (push made of u)</p><p class="eq" style="font-size:36px;margin:4px 0 0">ü + ω₀² u = 2qω² cos(2ωt) · u</p><p class="body" style="font-size:26px;margin:6px 0 0">→ u ~ e<span class="sup">σt</span>: grows <b>exponentially</b>, but only if u ≠ 0</p><p class="small" style="margin:2px 0 0;font-size:20px;color:var(--body)">ω = half the paddle frequency · ÷ω² → Mathieu a = ω₀²/ω²</p></div>
+</div>
+<div class="nums" style="margin-top:4px">
+<div class="num"><p class="big" style="font-size:40px">1 · Lands on resonance</p><p class="cap">2qω² cos 2ωt · U cos(ωt + φ) = qω²U [cos(ωt − φ) + cos(3ωt + φ)]. Modulation at 2ω × wave at ω gives a push at ω, exactly the wave's own frequency. Hence 2:1.</p></div>
+<div class="num m"><p class="big" style="font-size:40px">2 · Grows exponentially</p><p class="cap">The push scales with the wave, so the amplitude feeds itself. With u = 0 there is no push at all: it needs a seed.</p></div>
+<div class="num y"><p class="big" style="font-size:40px">3 · Picks its phase</p><p class="cap">Work per cycle = push × velocity ∝ −sin 2φ. At φ = −45° the push pumps energy in (stand up at the bottom); at +45° it drains it. A seed has every timing: the pumped one grows and locks to the paddle's phase, at exactly F/2.</p></div>
+</div>
+<style>#selfforce{gap:22px}#selfforce>*{flex-shrink:0}#selfforce .cap{font-size:24px;line-height:1.3}#selfforce .num{padding-top:14px;gap:4px}</style><p class="lead" style="margin-top:0;font-size:32px"><span class="hm">Nothing in the forcing is transverse:</span> the push is (time modulation) × u, and u already has the cross-flume shape cos(k<span class="sub">c</span>y). The primary wave only sets the timing.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="pushed">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">For comparison</p>
+<h2>Pushed vs pumped</h2>
+<iframe class="xembed" sandbox="allow-scripts" style="width:1568px;height:660px;margin-top:-8px;border:0;background:transparent" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Archivo,Arial,sans-serif;color:#D3E4EA}
+#bar{position:absolute;left:0;top:0;right:0;height:46px;display:flex;gap:10px;align-items:center;flex-wrap:nowrap}
+button{font:600 20px Archivo,Arial,sans-serif;background:rgba(6,38,45,.75);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:22px;padding:5px 16px;cursor:pointer}
+button.on{background:#FFE14D;color:#08323C;border-color:#FFE14D}
+.sep{width:14px}
+canvas{position:absolute;left:0;top:52px;width:100%;height:calc(100% - 52px);display:block}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div id=&quot;bar&quot;&gt;
+&lt;button data-ex=&quot;swing&quot; class=&quot;on&quot;&gt;Trapeze&lt;/button&gt;&lt;button data-ex=&quot;owc&quot;&gt;OWC&lt;/button&gt;&lt;button data-ex=&quot;side&quot;&gt;Paddle in the flume&lt;/button&gt;
+&lt;span class=&quot;sep&quot;&gt;&lt;/span&gt;&lt;button data-md=&quot;0&quot; class=&quot;on&quot;&gt;Pushed&lt;/button&gt;&lt;button data-md=&quot;1&quot;&gt;Pumped&lt;/button&gt;
+&lt;span class=&quot;sep&quot;&gt;&lt;/span&gt;&lt;button data-st=&quot;0&quot; class=&quot;on&quot;&gt;Start from rest&lt;/button&gt;&lt;button data-st=&quot;1&quot;&gt;Tiny seed&lt;/button&gt;
+&lt;span class=&quot;sep&quot;&gt;&lt;/span&gt;&lt;button id=&quot;rs&quot;&gt;↺ Restart&lt;/button&gt;&lt;button id=&quot;sp&quot;&gt;Speed ×1&lt;/button&gt;
+&lt;/div&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const cv=document.getElementById(&#x27;c&#x27;),x=cv.getContext(&#x27;2d&#x27;);let W=0,H=0;
+function fit(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener(&#x27;resize&#x27;,fit);
+const CY=&#x27;#00F0FF&#x27;,MG=&#x27;#FF2BD6&#x27;,YE=&#x27;#FFE14D&#x27;,WH=&#x27;#FFFFFF&#x27;,BO=&#x27;#D3E4EA&#x27;;
+const F8=&#x27;Archivo,Arial,sans-serif&#x27;;
+const w=2*Math.PI,z=0.012,F=2*z*w*w,eps=0.2,gam=2.0,TMAX=40,sig=w*(eps/4-z);
+let ex=&#x27;swing&#x27;,seed=0,md=0,speed=1,S,hist;
+function reset(){const u0=seed?0.02:0;S={t:0,f:[u0,0],p:[u0,0]};hist=[[0,u0,u0]]}
+function df(t,s){return [s[1],F*Math.cos(w*t)-2*z*w*s[1]-w*w*s[0]]}
+function dp(t,s){return [s[1],-2*z*w*s[1]-w*w*(1-eps*Math.cos(2*w*t))*s[0]-gam*s[0]*s[0]*s[1]]}
+function rk(fn,t,s,h){const a=fn(t,s),b=fn(t+h/2,[s[0]+h/2*a[0],s[1]+h/2*a[1]]),c=fn(t+h/2,[s[0]+h/2*b[0],s[1]+h/2*b[1]]),d=fn(t+h,[s[0]+h*c[0],s[1]+h*c[1]]);return [s[0]+h/6*(a[0]+2*b[0]+2*c[0]+d[0]),s[1]+h/6*(a[1]+2*b[1]+2*c[1]+d[1])]}
+function adv(dt){const h=1/240;let n=Math.round(dt/h);while(n--&gt;0&amp;&amp;S.t&lt;TMAX){S.f=rk(df,S.t,S.f,h);S.p=rk(dp,S.t,S.p,h);S.t+=h;if(Math.round(S.t*240)%6==0)hist.push([S.t,S.f[0],S.p[0]])}}
+document.querySelectorAll(&#x27;[data-ex]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{ex=b.dataset.ex;document.querySelectorAll(&#x27;[data-ex]&#x27;).forEach(q=&gt;q.classList.toggle(&#x27;on&#x27;,q===b));reset()});
+document.querySelectorAll(&#x27;[data-st]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{seed=+b.dataset.st;document.querySelectorAll(&#x27;[data-st]&#x27;).forEach(q=&gt;q.classList.toggle(&#x27;on&#x27;,q===b));reset()});
+document.querySelectorAll(&#x27;[data-md]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{md=+b.dataset.md;document.querySelectorAll(&#x27;[data-md]&#x27;).forEach(q=&gt;q.classList.toggle(&#x27;on&#x27;,q===b))});
+document.getElementById(&#x27;rs&#x27;).onclick=reset;
+document.getElementById(&#x27;sp&#x27;).onclick=e=&gt;{speed=speed==1?3:1;e.target.textContent=&#x27;Speed ×&#x27;+speed};
+function txt(s,X,Y,c,sz,al,wt){x.fillStyle=c;x.font=(wt||400)+&#x27; &#x27;+sz+&#x27;px &#x27;+F8;x.textAlign=al||&#x27;left&#x27;;x.fillText(s,X,Y)}
+function arrow(x0,y0,x1,y1,c,lw){x.strokeStyle=c;x.fillStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();const a=Math.atan2(y1-y0,x1-x0),L=Math.min(16,Math.hypot(x1-x0,y1-y0));if(L&lt;3)return;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));x.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));x.fill()}
+function person(px,py,ang,s,c){// hanging from hands at px,py, body along angle
+ x.save();x.translate(px,py);x.rotate(ang);x.strokeStyle=c;x.lineWidth=5;x.lineCap=&#x27;round&#x27;;
+ x.beginPath();x.moveTo(-14,0);x.lineTo(0,28*s);x.lineTo(14,0);x.stroke();
+ x.beginPath();x.arc(0,40*s,12*s,0,7);x.stroke();
+ x.beginPath();x.moveTo(0,52*s);x.lineTo(0,100*s);x.lineTo(-12,140*s);x.moveTo(0,100*s);x.lineTo(12,140*s);x.stroke();x.restore()}
+function drawSwing(L,R,T,B){
+ const u=S.f[0],th=0.55*Math.max(-1.6,Math.min(1.6,u)),px=(L+R)/2,py=T+20,len=(B-T)*0.48;
+ x.strokeStyle=&#x27;rgba(255,255,255,.5)&#x27;;x.lineWidth=4;x.beginPath();x.moveTo(px-120,py);x.lineTo(px+120,py);x.stroke();
+ const bx=px+len*Math.sin(th),by=py+len*Math.cos(th);
+ x.strokeStyle=WH;x.lineWidth=2.5;x.beginPath();x.moveTo(px-30,py);x.lineTo(bx-30*Math.cos(th),by+30*Math.sin(th));x.moveTo(px+30,py);x.lineTo(bx+30*Math.cos(th),by+30*Math.sin(th));x.stroke();
+ x.lineWidth=6;x.strokeStyle=YE;x.beginPath();x.moveTo(bx-34*Math.cos(th),by+34*Math.sin(th));x.lineTo(bx+34*Math.cos(th),by+34*Math.sin(th));x.stroke();
+ person(bx,by,-th,1,CY);
+ const fp=Math.cos(w*S.t);
+ // pusher on a platform to the left
+ const gx=px-200,gy=B-30;x.strokeStyle=BO;x.lineWidth=5;x.lineCap=&#x27;round&#x27;;
+ x.beginPath();x.arc(gx,gy-150,13,0,7);x.moveTo(gx,gy-137);x.lineTo(gx,gy-80);x.lineTo(gx-14,gy-30);x.moveTo(gx,gy-80);x.lineTo(gx+14,gy-30);x.stroke();
+ const hx=gx+40+22*fp;x.beginPath();x.moveTo(gx,gy-120);x.lineTo(hx,gy-118);x.stroke();
+ x.fillStyle=&#x27;rgba(255,255,255,.25)&#x27;;x.fillRect(gx-40,gy-30,80,30);
+ // the push acting on the swinger
+ const ay=by+60;arrow(bx,ay,bx+70*fp,ay,YE,5);
+ txt(&#x27;push F cos ω₀t&#x27;,bx+(fp&gt;0?80:-80)*1,ay+(fp&gt;0?8:8),YE,21,fp&gt;0?&#x27;left&#x27;:&#x27;right&#x27;,700);
+ txt(&#x27;Someone pushes in time with the swing, at a fixed strength.&#x27;,L,B+8,BO,21);
+}
+function drawOWC(L,R,T,B){
+ const sb=B-60,mw=T+(B-T)*0.45,u=S.f[0],cl=L+(R-L)*0.55,cr=cl+190,roof=T+70;
+ const k=2*Math.PI/260,A=26;
+ // sea
+ const sg=x.createLinearGradient(0,mw-40,0,sb);sg.addColorStop(0,&#x27;#3ff2d4&#x27;);sg.addColorStop(.35,&#x27;#18b9a8&#x27;);sg.addColorStop(1,&#x27;#0b5a58&#x27;);x.fillStyle=sg;x.beginPath();x.moveTo(L,sb);for(let X=L;X&lt;=cl;X+=4)x.lineTo(X,mw-A*Math.cos(k*(X-cl)-w*S.t));x.lineTo(cl,sb);x.fill();
+ x.strokeStyle=&#x27;#b8fff2&#x27;;x.lineWidth=3;x.beginPath();for(let X=L;X&lt;=cl;X+=4){const Y=mw-A*Math.cos(k*(X-cl)-w*S.t);X==L?x.moveTo(X,Y):x.lineTo(X,Y)}x.stroke();
+ // water column
+ const lv=mw-62*Math.max(-1.8,Math.min(1.8,u));x.fillStyle=sg;x.fillRect(cl,mw+70,cr-cl,sb-mw-70);const gc=x.createLinearGradient(0,lv,0,mw+70);gc.addColorStop(0,&#x27;#00f0ff&#x27;);gc.addColorStop(1,&#x27;#0090b0&#x27;);x.fillStyle=gc;x.fillRect(cl,lv,cr-cl,Math.max(0,mw+70-lv));
+ x.strokeStyle=&#x27;#eaffff&#x27;;x.lineWidth=3;x.beginPath();x.moveTo(cl,lv);x.lineTo(cr,lv);x.stroke();
+ // structure
+ x.save();x.shadowColor=&#x27;#ff1fa8&#x27;;x.shadowBlur=14;x.fillStyle=&#x27;#ff1fa8&#x27;;x.fillRect(cl-14,roof,14,mw+70-roof);x.fillRect(cr,roof,40,sb-roof);x.fillRect(cl-14,roof-14,cr-cl+54,14);x.restore();
+ const gs=x.createLinearGradient(0,sb,0,sb+30);gs.addColorStop(0,&#x27;#f0a04b&#x27;);gs.addColorStop(1,&#x27;#b8611f&#x27;);x.fillStyle=gs;x.fillRect(L,sb,R-L,30);
+ // orifice + air
+ const ox=(cl+cr)/2;x.fillStyle=&#x27;#0B5566&#x27;;x.fillRect(ox-18,roof-14,36,14);x.strokeStyle=WH;x.lineWidth=3;x.beginPath();x.moveTo(ox-18,roof-14);x.lineTo(ox-18,roof-60);x.moveTo(ox+18,roof-14);x.lineTo(ox+18,roof-60);x.stroke();
+ const v=S.f[1]/w;if(Math.abs(v)&gt;0.05){const d=Math.sign(v);arrow(ox,roof-(d&gt;0?10:70),ox,roof-(d&gt;0?80:4),WH,4)}
+ txt(&#x27;turbine&#x27;,ox+28,roof-36,BO,20);txt(&#x27;water column&#x27;,cl+(cr-cl)/2,sb-14,WH,20,&#x27;center&#x27;,700);
+ arrow(L+20,T+10,L+120,T+10,YE,5);txt(&#x27;incident waves: fixed push at ω₀&#x27;,L+130,T+17,YE,21,&#x27;left&#x27;,700);
+ txt(&#x27;Waves outside press on the column. The structure does not move.&#x27;,L,B+8,BO,21);
+}
+function drawSide(L,R,T,B){
+ const fl=B-70,ms=T+(B-T)*0.45,wl=L+230,wr=R-40,u=S.f[0],fp=Math.cos(w*S.t);
+ const ang=0.12*fp,ph=fl-ms+60,hx=wl,tipx=hx+ph*Math.sin(ang),tipy=fl-ph*Math.cos(ang);
+ x.fillStyle=&#x27;rgba(0,240,255,.28)&#x27;;x.beginPath();x.moveTo(wl,fl);
+ for(let i=0;i&lt;=80;i++){const s=i/80,X=wl+s*(wr-wl),Y=ms-58*Math.max(-1.6,Math.min(1.6,u))*Math.cos(Math.PI*s);x.lineTo(X,Y)}x.lineTo(wr,fl);x.fill();
+ x.strokeStyle=MG;x.lineWidth=4;x.beginPath();for(let i=0;i&lt;=80;i++){const s=i/80,X=wl+s*(wr-wl),Y=ms-58*Math.max(-1.6,Math.min(1.6,u))*Math.cos(Math.PI*s);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+ x.strokeStyle=WH;x.lineWidth=6;x.beginPath();x.moveTo(wl-10,T+40);x.lineTo(wl-10,fl);x.lineTo(wr+10,fl);x.lineTo(wr+10,T+40);x.stroke();
+ x.strokeStyle=YE;x.lineWidth=10;x.beginPath();x.moveTo(hx,fl);x.lineTo(tipx,tipy);x.stroke();
+ txt(&#x27;side paddle,&#x27;,L,ms-70,YE,21,&#x27;left&#x27;,700);txt(&#x27;at the mode\&#x27;s&#x27;,L,ms-44,YE,21,&#x27;left&#x27;,700);txt(&#x27;own frequency&#x27;,L,ms-18,YE,21,&#x27;left&#x27;,700);arrow(L+95,ms+20,L+95+45*fp,ms+20,YE,5);
+ txt(&#x27;3 m&#x27;,(wl+wr)/2,fl+30,BO,20,&#x27;center&#x27;);txt(&#x27;cross-section of the flume&#x27;,(wl+wr)/2,T+30,BO,21,&#x27;center&#x27;);
+ txt(&#x27;A paddle on the side wall pushes the cross-mode directly, at its own frequency.&#x27;,L,B+8,BO,21);
+}
+function drawSwingP(L,R,T,B){
+ const u=S.p[0],th=0.55*Math.max(-1.6,Math.min(1.6,u)),c2=Math.cos(2*w*S.t),s=0.5+0.5*c2,Rr=3,k=(B-T)*0.6/Rr,px=(L+R)/2,py=T+20;
+ const bx=px+Rr*k*Math.sin(th),by=py+Rr*k*Math.cos(th);
+ const sp=x.createRadialGradient(bx,by-0.8*k,10,bx,by-0.8*k,2.4*k);sp.addColorStop(0,&#x27;rgba(255,43,214,.22)&#x27;);sp.addColorStop(1,&#x27;rgba(255,43,214,0)&#x27;);x.fillStyle=sp;x.fillRect(L,T,R-L,B-T);
+ x.strokeStyle=&#x27;#00f0ff&#x27;;x.lineWidth=6;x.lineCap=&#x27;round&#x27;;x.beginPath();x.moveTo(px-1.2*k,py);x.lineTo(px+1.2*k,py);x.stroke();
+ x.fillStyle=&#x27;#00f0ff&#x27;;x.beginPath();x.arc(px,py,6,0,7);x.fill();
+ x.strokeStyle=&#x27;rgba(255,255,255,.15)&#x27;;x.lineWidth=1;x.setLineDash([4,6]);x.beginPath();x.arc(px,py,Rr*k,Math.PI/2-1.1,Math.PI/2+1.1);x.stroke();x.setLineDash([]);
+ x.strokeStyle=&#x27;#39ff14&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#39ff14&#x27;;x.shadowBlur=10;x.beginPath();x.moveTo(px,py);x.lineTo(bx,by);x.stroke();x.shadowBlur=0;
+ const UP={knee:[0.06,0.5],hip:[0,0.95],sh:[0.02,1.45],head:[0.03,1.66],elb:[0.2,1.3],hand:[0,1.5]},DN={knee:[0.38,0.36],hip:[-0.08,0.42],sh:[0.18,0.88],head:[0.26,1.06],elb:[0.25,0.7],hand:[0,0.95]};
+ const J={};for(const n in UP)J[n]=[UP[n][0]+(DN[n][0]-UP[n][0])*s,UP[n][1]+(DN[n][1]-UP[n][1])*s];
+ x.save();x.translate(bx,by);x.rotate(-th);x.shadowColor=&#x27;#00f0ff&#x27;;x.shadowBlur=12;
+ const Tq=p=&gt;[p[0]*k,-p[1]*k],lw=Math.max(5,0.11*k);
+ const seg=(pts,wd,col)=&gt;{x.strokeStyle=col;x.lineWidth=wd;x.lineJoin=&#x27;round&#x27;;x.beginPath();pts.forEach((p,i)=&gt;{const q=Tq(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.stroke()};
+ seg([[0,0],J.knee,J.hip],lw,&#x27;#f2f0ff&#x27;);seg([J.hip,J.sh],lw*1.35,&#x27;#00f0ff&#x27;);seg([J.sh,J.elb,J.hand],lw*0.75,&#x27;#f2f0ff&#x27;);
+ const hq=Tq(J.head);x.fillStyle=&#x27;#f2f0ff&#x27;;x.beginPath();x.arc(hq[0],hq[1],0.13*k,0,7);x.fill();
+ x.fillStyle=&#x27;#1a1030&#x27;;x.beginPath();x.arc(hq[0]-0.03*k,hq[1]-0.05*k,0.13*k,Math.PI*1.05,Math.PI*1.9);x.fill();
+ x.shadowBlur=0;x.fillStyle=&#x27;#faff00&#x27;;x.beginPath();x.arc(0,0,Math.max(4,0.06*k),0,7);x.fill();
+ const cq=Tq([0,1.0-s*0.45]);x.strokeStyle=&#x27;#faff00&#x27;;x.lineWidth=2;x.beginPath();x.arc(cq[0],cq[1],5,0,7);x.stroke();
+ x.restore();
+ const ax=R-40,ay=py+60;arrow(ax,ay+20*c2,ax,ay-20*c2,YE,4);
+ txt(&#x27;stand at the bottom,&#x27;,ax-12,ay-6,YE,20,&#x27;right&#x27;,700);txt(&#x27;squat at the ends: 2ω₀&#x27;,ax-12,ay+20,YE,20,&#x27;right&#x27;,700);
+ txt(&#x27;No push: the artist stands up and squats twice per swing.&#x27;,L,B+8,BO,21);
+}
+
+function drawOWCP(L,R,T,B){
+ const u=S.p[0],th=0.3*Math.max(-1.6,Math.min(1.6,u)),c2=Math.cos(2*w*S.t),cx=(L+R)/2,sea=T+(B-T)*0.3,k=2*Math.PI/220,A=10;
+ const d=34,KG=12.7,fr=7,hs=3,Sc=Math.min((B-40-sea)/d,(sea-T-30)/(fr+4.6)),hv=10*c2;
+ const eta=X=&gt;sea-A*Math.cos(k*(X-cx)-2*w*S.t);
+ const gr=x.createLinearGradient(0,sea,0,B-30);gr.addColorStop(0,&#x27;#0a4d5c&#x27;);gr.addColorStop(1,&#x27;#04121a&#x27;);x.fillStyle=gr;x.beginPath();x.moveTo(L,B-30);for(let X=L;X&lt;=R;X+=4)x.lineTo(X,eta(X));x.lineTo(R,B-30);x.fill();
+ x.strokeStyle=CY;x.lineWidth=3;x.beginPath();for(let X=L;X&lt;=R;X+=4){const Y=eta(X);X==L?x.moveTo(X,Y):x.lineTo(X,Y)}x.stroke();
+ x.fillStyle=&#x27;#5b4a2e&#x27;;x.fillRect(L,B-30,R-L,8);
+ const dr=d*Sc,pv=(d-KG)*Sc,ox=cx,oy=sea+hv+pv,ro=3*Sc,ri=2.5*Sc,rc=3.55*Sc,fb=fr*Sc;
+ const tp=(px,py)=&gt;[ox+px*Math.cos(th)-(py-pv)*Math.sin(th),oy+px*Math.sin(th)+(py-pv)*Math.cos(th)];
+ const fair=tp(0,hs*Sc);x.strokeStyle=&#x27;#ffffff77&#x27;;x.lineWidth=1.5;for(const sx of [-1,1]){x.beginPath();x.moveTo(fair[0]+sx*rc*0.9,fair[1]);x.quadraticCurveTo(cx+sx*(R-L)*0.28,B-34,cx+sx*(R-L)*0.47,B-30);x.stroke()}
+ x.save();x.translate(ox,oy);x.rotate(th);x.translate(0,-pv);
+ const wl=-14*Math.cos(2*w*S.t-0.9);x.fillStyle=&#x27;#0a4d5ccc&#x27;;x.fillRect(-ri,wl,2*ri,dr-wl);x.fillStyle=&#x27;#d9d4ff22&#x27;;x.fillRect(-ri,-fb,2*ri,wl+fb);
+ x.fillStyle=&#x27;#3b335e&#x27;;x.strokeStyle=&#x27;#fff&#x27;;x.lineWidth=1.5;x.beginPath();x.rect(-ro,-fb,ro-ri,fb+dr);x.rect(ri,-fb,ro-ri,fb+dr);x.fill();x.stroke();
+ x.fillStyle=&#x27;#4b4278&#x27;;x.beginPath();x.rect(-rc,-hs*Sc,rc-ro,2*hs*Sc);x.rect(ro,-hs*Sc,rc-ro,2*hs*Sc);x.fill();x.stroke();
+ const bh=1.6*Sc;x.fillStyle=&#x27;#8a8577&#x27;;x.fillRect(-ro,dr-bh,ro-ri,bh);x.fillRect(ri,dr-bh,ro-ri,bh);
+ x.strokeStyle=YE;x.lineWidth=2.5;x.beginPath();x.moveTo(-ri,wl);x.lineTo(ri,wl);x.stroke();
+ x.fillStyle=&#x27;#3b335e&#x27;;x.strokeStyle=&#x27;#fff&#x27;;x.lineWidth=1.5;x.fillRect(-ro,-fb-Sc*1.2,2*ro,Sc*1.2);x.strokeRect(-ro,-fb-Sc*1.2,2*ro,Sc*1.2);
+ x.fillRect(-Sc*1.2,-fb-Sc*4.6,Sc*2.4,Sc*3.4);x.strokeRect(-Sc*1.2,-fb-Sc*4.6,Sc*2.4,Sc*3.4);
+ const ang=4*w*S.t;x.strokeStyle=YE;x.lineWidth=2;for(let i=0;i&lt;4;i++){const a=ang+i*Math.PI/2;x.beginPath();x.moveTo(-Math.cos(a)*Sc,-fb-Sc*2.9);x.lineTo(Math.cos(a)*Sc,-fb-Sc*2.9);x.stroke()}
+ x.restore();
+ arrow(L+20,T+10,L+120,T+10,YE,5);txt(&#x27;waves at 2ω₀ heave the buoy&#x27;,L+130,T+17,YE,21,&#x27;left&#x27;,700);
+ const hx=cx+rc+40;arrow(hx,sea-50,hx,sea-50-24*c2,YE,4);txt(&#x27;heave at 2ω₀&#x27;,hx+12,sea-56,YE,20,&#x27;left&#x27;,700);
+ txt(&#x27;pitch at ω₀&#x27;,cx+rc+40,sea-120,MG,21,&#x27;left&#x27;,700);
+ txt(&#x27;A floating spar-buoy OWC: heave pumps its pitch.&#x27;,L,B+8,BO,21);
+}
+
+function drawSideP(L,R,T,B){
+ const fl=B-70,c2=Math.cos(2*w*S.t),ms=T+(B-T)*0.45+8*c2,wl=L+230,wr=R-40,e=Math.max(-1.6,Math.min(1.6,S.p[0]));
+ const cxm=(wl+wr)/2,hw=(wr-wl)/2*(1+0.03*c2),top=T+60;
+ x.setLineDash([10,7]);x.strokeStyle=YE;x.lineWidth=4;x.strokeRect(cxm-hw,top,2*hw,fl-top);x.setLineDash([]);
+ x.fillStyle=&#x27;rgba(0,240,255,.28)&#x27;;x.beginPath();x.moveTo(wl,fl);
+ for(let i=0;i&lt;=80;i++){const s=i/80;x.lineTo(wl+s*(wr-wl),ms-58*e*Math.cos(Math.PI*s))}x.lineTo(wr,fl);x.fill();
+ x.strokeStyle=MG;x.lineWidth=4;x.beginPath();for(let i=0;i&lt;=80;i++){const s=i/80,X=wl+s*(wr-wl),Y=ms-58*e*Math.cos(Math.PI*s);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+ x.strokeStyle=WH;x.lineWidth=6;x.beginPath();x.moveTo(wl-10,T+40);x.lineTo(wl-10,fl);x.lineTo(wr+10,fl);x.lineTo(wr+10,T+40);x.stroke();
+ txt(&#x27;end paddle (dashed),&#x27;,L,ms-70,YE,21,&#x27;left&#x27;,700);txt(&#x27;at twice the&#x27;,L,ms-44,YE,21,&#x27;left&#x27;,700);txt(&#x27;mode frequency&#x27;,L,ms-18,YE,21,&#x27;left&#x27;,700);
+ txt(c2&gt;0?&#x27;⊙&#x27;:&#x27;⊗&#x27;,L+95,ms+34,YE,34,&#x27;center&#x27;,700);
+ txt(&#x27;3 m&#x27;,(wl+wr)/2,fl+30,BO,20,&#x27;center&#x27;);txt(&#x27;cross-section of the flume&#x27;,(wl+wr)/2,T+30,BO,21,&#x27;center&#x27;);
+ txt(&#x27;The end paddle pumps the cross-mode at twice its frequency.&#x27;,L,B+8,BO,21);
+}
+function plot(X0,Y0,Wd,Hh,col,idx,title,note){
+ const mid=Y0+Hh/2,sc=Hh/2/1.35,px=t=&gt;X0+t/TMAX*Wd;
+ x.strokeStyle=&#x27;rgba(255,255,255,.35)&#x27;;x.lineWidth=1.5;x.strokeRect(X0,Y0,Wd,Hh);
+ x.setLineDash([5,5]);x.beginPath();x.moveTo(X0,mid);x.lineTo(X0+Wd,mid);x.stroke();x.setLineDash([]);
+ txt(title,X0,Y0-10,col,23,&#x27;left&#x27;,700);
+ x.strokeStyle=col;x.lineWidth=2;x.beginPath();hist.forEach((h,i)=&gt;{const X=px(h[0]),Y=mid-sc*Math.max(-1.35,Math.min(1.35,h[idx]));i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+ txt(note,X0+12,Y0+Hh-12,BO,20);
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(0.1,(now-last)/1000)*speed/1.3;last=now;adv(dt);
+ if(!W)fit();x.clearRect(0,0,W,H);
+ const sp=W*0.47;const L=20,R=sp-20,T=20,B=H-40;
+ if(ex==&#x27;swing&#x27;)(md?drawSwingP:drawSwing)(L,R,T,B);else if(ex==&#x27;owc&#x27;)(md?drawOWCP:drawOWC)(L,R,T,B);else (md?drawSideP:drawSide)(L,R,T,B);
+ const X0=sp+30,Wd=W-X0-10,ph=(H-110)/2;
+ x.globalAlpha=md?0.45:1;plot(X0,34,Wd,ph,CY,1,&#x27;Forced:  u″ + 2ζω₀u′ + ω₀²u = F cos ω₀t&#x27;,S.t&lt;12?&#x27;grows linearly from the start, even from rest&#x27;:&#x27;levels off where damping eats the push: F / (2ζω₀²)&#x27;);
+ const pn=seed?(S.t&lt;14?&#x27;tiny seed grows e^{σt}&#x27;:&#x27;e^{σt} until nonlinearity caps it&#x27;):&#x27;u = 0, so the push 2q cos(2ω₀t)·u = 0: nothing happens&#x27;;
+ x.globalAlpha=md?1:0.45;plot(X0,34+ph+52,Wd,ph,MG,2,&#x27;Parametric:  u″ + 2ζω₀u′ + ω₀²(1 − ε cos 2ω₀t)u = 0&#x27;,pn.replace(&#x27;e^{σt}&#x27;,&#x27;like e^(σt)&#x27;));x.globalAlpha=1;
+ txt(&#x27;time: &#x27;+S.t.toFixed(0)+&#x27; / &#x27;+TMAX+&#x27; periods&#x27;,W-10,H-6,BO,20,&#x27;right&#x27;);
+ requestAnimationFrame(loop)}
+reset();fit();requestAnimationFrame(loop);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="seed" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Where does it start?</p>
+<h2>It grows from noise</h2>
+<p class="eq" style="font-size:34px">A(t) = A₀ e<span class="sup">σt</span>, &nbsp; σ = (Ω/2)·[ ½√(q² − (a − 1)²) − ζ√a ], &nbsp; q = aε/2</p>
+<div class="nums" style="margin-top:0;gap:28px">
+<div class="num m"><p class="big" style="font-size:40px">×10 every 1–2 min</p><p class="cap">0.1 mm reaches 10 cm in 3–5 min: inside a 300 s run, if it grows at all</p></div>
+<div class="num y"><p class="big" style="font-size:40px">Seed size hardly matters</p><p class="cap">100× smaller seed: only ~2–3 min later</p></div>
+<div class="num"><p class="big" style="font-size:40px">First run of the day</p><p class="cap">appears in still water, no leftovers</p></div>
+</div>
+<div class="row" style="gap:48px;margin-top:0">
+<div class="col"><p class="body" style="font-size:28px"><span class="hl">Seed</span> = any tiny cross-flume wobble near 0.705 Hz: the jolt when the paddle starts (a jolt contains all frequencies), wall &amp; bottom imperfections, wind, vibration.</p></div>
+<div class="col"><p class="body" style="font-size:28px"><span class="hm">Why n = 2:</span> only its cut-off (0.711 Hz) sits at f/2 = 0.705 Hz. It is symmetric, so the walls alone can seed it.</p></div>
+</div>
+<iframe class="xembed" sandbox="allow-scripts" style="width:1500px;height:300px;margin-top:34px;border:0;background:transparent" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{width:100%;height:100%;display:block}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+const cv=document.getElementById(&#x27;c&#x27;),x=cv.getContext(&#x27;2d&#x27;);
+function fit(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;x.setTransform(d,0,0,d,0,0);return r}
+const N=[3,4,5,6,7].map(n=&gt;({n,a:0.5+Math.random(),p:Math.random()*6.28}));
+const T=16,t0=performance.now();
+function panel(L,R,top,bot,eta,title,sub,col,big){
+ const mid=top+(bot-top)*0.45,Wd=R-L,amp=(bot-top)*(big?0.44:0.36),nb=big?64:30,bw=Wd/nb;
+ for(let i=0;i&lt;nb;i++){const y=(i+0.5)/nb,e=eta(y),sy=mid-e*amp;const g=x.createLinearGradient(0,sy,0,bot);
+  const c=e&gt;0?&#x27;255,43,214&#x27;:&#x27;0,240,255&#x27;,k=Math.min(1,Math.abs(e)*1.1+0.25);g.addColorStop(0,`rgba(${c},${k})`);g.addColorStop(1,&#x27;rgba(10,77,92,0.15)&#x27;);x.fillStyle=g;x.fillRect(L+i*bw+1,sy,bw-2,bot-sy)}
+ x.strokeStyle=&#x27;#fff&#x27;;x.lineWidth=2;x.beginPath();for(let i=0;i&lt;=100;i++){const y=i/100,py=mid-eta(y)*amp;i?x.lineTo(L+y*Wd,py):x.moveTo(L+y*Wd,py)}x.stroke();
+ x.setLineDash([5,5]);x.strokeStyle=&#x27;rgba(255,255,255,.4)&#x27;;x.lineWidth=1;x.beginPath();x.moveTo(L,mid);x.lineTo(R,mid);x.stroke();x.setLineDash([]);
+ x.strokeStyle=col;x.lineWidth=big?5:3;x.beginPath();x.moveTo(L-2,top-4);x.lineTo(L-2,bot+2);x.lineTo(R+2,bot+2);x.lineTo(R+2,top-4);x.stroke();
+ x.textAlign=&#x27;left&#x27;;x.font=(big?&#x27;700 26px&#x27;:&#x27;700 19px&#x27;)+&#x27; Archivo,Arial,sans-serif&#x27;;x.fillStyle=col;x.fillText(title,L,top-14);
+ x.font=&quot;19px Archivo,Arial,sans-serif&quot;+&#x27; Archivo,Arial,sans-serif&#x27;;x.fillStyle=&#x27;#D3E4EA&#x27;;x.fillText(sub,L,bot+22)}
+function frame(ts){const r=fit(),w=r.width,h=r.height,t=((ts-t0)/1000)%T;x.clearRect(0,0,w,h);
+ const om=2*Math.PI*0.8;
+ const A=t&lt;9?0.01*Math.exp(t*Math.log(100)/9):(t&lt;13?1:Math.max(0,1-(t-13)/3));
+ const nz=0.07*(t&lt;13?1:Math.max(0,1-(t-13)/3));
+ const noise=y=&gt;{let v=0;for(const m of N)v+=nz*m.a*0.3*Math.cos(m.n*Math.PI*y)*Math.cos(om*Math.sqrt(m.n/2)*t+m.p);return v};
+ const g=24,K=2,av=w-4*g,top=44,bot=h-30,H2=bot-top,h1=H2/K,p1=Math.min(av/(2+K),h1*3),p2=K*p1,p3=p1,sb=bot,st=sb-h1;
+ const x0=(w-(p1+p2+p3+2*g))/2,x1=x0,x2=x1+p1+g,x3=x2+p2+g;
+ panel(x1,x1+p1,st,sb,y=&gt;0.8*Math.cos(Math.PI*y)*Math.cos(om*0.63*t),&#x27;n = 1: one wall up, other down&#x27;,&#x27;cut-off 0.45 Hz → 0.90 Hz: TO DO&#x27;,&#x27;#ff2bd6&#x27;);
+ panel(x2,x2+p2,top,bot,y=&gt;A*Math.cos(2*Math.PI*y)*Math.cos(om*t)+noise(y),&#x27;n = 2: observed, grows ×&#x27;+Math.round(A/0.01),&#x27;cut-off 0.711 Hz ≈ f/2 = 0.705 Hz → pumped&#x27;,&#x27;#39ff14&#x27;,true);
+ panel(x3,x3+p3,st,sb,y=&gt;0.8*Math.cos(3*Math.PI*y)*Math.cos(om*1.24*t),&#x27;n = 3: walls opposite&#x27;,&#x27;cut-off 0.88 Hz: only 1:1, F ≈ 0.88 Hz&#x27;,&#x27;#2E9BFF&#x27;);
+ x.textAlign=&#x27;right&#x27;;x.font=&#x27;19px Archivo,Arial,sans-serif&#x27;;x.fillStyle=&#x27;#A8C6CE&#x27;;x.fillText(&#x27;end-on views, sped up&#x27;,w-g,20);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="flume">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">The flume is a Mathieu oscillator</p>
+<h2>The paddle wave pumps the cross mode</h2>
+<div class="row">
+<div class="live" style="width:1060px;height:660px"><iframe data-src="tools/parametric.html#pop-flume" title="live tool" allow="fullscreen" style="width:1060px;height:660px;transform:scale(1.0);transform-origin:0 0"></iframe></div>
+<div class="col">
+<p class="body">Cross mode: <span class="hl">k<span class="sub">c</span> = 2π/W</span>, f<span class="sub">c</span> = √(g k<span class="sub">c</span> tanh k<span class="sub">c</span>h)/2π</p>
+<p class="body">W = 3 m, h = 1 m → <span class="hl">f<span class="sub">c</span> = 0.7106 Hz</span>, 2f<span class="sub">c</span> = 1.421 Hz</p>
+<p class="body">Paddle 1.41 Hz → <span class="hy">a = (2f<span class="sub">c</span>/f)² = 1.016</span>, just inside the tongue</p>
+<p class="body">Intermediate depth for the cross wave: k<span class="sub">c</span>h = 2.09</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="sim" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Demo is not CFD</p>
+<h2>How the demo simulation gets its numbers</h2>
+<div class="grid2">
+<div class="card">
+<h3>Flume: damped Mathieu, solved numerically</h3>
+<p class="eqs">Ä + 2ζω<span class="sub">c</span>Ȧ + ω<span class="sub">c</span>²[1 + ε cos 2πft + κA²] A = 0</p>
+<p class="body">4th-order Runge–Kutta in time. ω<span class="sub">c</span> from the dispersion relation at W, h. κA² is an illustrative saturation term (κ = 0.5), not fitted. The σ line is the analytic Floquet rate.</p>
+</div>
+<div class="card y">
+<h3>Trapeze, halfpipe, spring: full equations</h3>
+<p class="eqs">θ̈ + 2(L̇/L)θ̇ + (g/L) sin θ = 0</p>
+<p class="body">Nonlinear variable-length pendulum, Runge–Kutta; L switches at the bottom and turning points. The spring is the full two-degree-of-freedom spring pendulum. Mathieu is only their small-angle form.</p>
+</div>
+<div class="card m">
+<h3>Stability chart: Floquet analysis</h3>
+<p class="body">For each (a, q), integrate u″ + 2ζ√a u′ + (a − 2q cos 2ωt)u = 0 over one forcing period from two initial conditions. Shaded where |trace of the monodromy matrix| &gt; 2.</p>
+</div>
+<div class="card g">
+<h3>Pictures and data</h3>
+<p class="body">Plan, side and end views are drawn from the computed A(t) with the assumed mode shape η = A(t) cos(k<span class="sub">c</span>y), not a 3D flow solution. The measured plots are the probe records, processed in Python; no model.</p>
+</div>
+</div>
+<p class="lead" style="margin-top:auto;margin-bottom:24px"><span class="hy">Next:</span> full 3D flow simulations of the flume are running now on <span class="hl">Katana</span>, UNSW’s high-performance computing cluster. This demo is the reduced model that explains them.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="tongue" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Tuning</p>
+<h2>A narrow tongue, lifted by damping</h2>
+<div class="row">
+<div class="live" style="width:860px;height:700px"><iframe data-src="tools/parametric.html#pop-tongue" title="live tool" allow="fullscreen" style="width:860px;height:700px;transform:scale(1.0);transform-origin:0 0"></iframe></div>
+<div class="col">
+<table>
+<tr><th>h (W = 3 m)</th><th>f<span class="sub">c</span> (n = 2)</th><th>2f<span class="sub">c</span></th></tr>
+<tr><td class="k">0.9 m</td><td>0.7050 Hz</td><td>1.410 Hz</td></tr>
+<tr><td class="k">1.0 m</td><td>0.7106 Hz</td><td>1.421 Hz</td></tr>
+<tr><td class="k">1.1 m</td><td>0.7143 Hz</td><td>1.429 Hz</td></tr>
+</table>
+<p class="body">At 1.41 Hz, exact tuning (a = 1) is h ≈ 0.9 m. At 1 m we sit at a ≈ 1.016, still inside the tongue because ε ≫ 4ζ.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="depthtune">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Tuning by depth</p>
+<h2>Depth sets the drive frequency we need</h2>
+<div class="row">
+<img src="img/fig_depth_resonance.png" alt="f_c(d) and required drive frequency 2f_c(d) against depth, 0.6 to 1.3 m; f_c equals f0/2 = 0.705 Hz at d ≈ 0.90 m; at d = 1.0 m f_c = 0.7106 Hz, needing 1.421 Hz" style="width:930px;height:620px;object-fit:contain;background:#FBFBF8;border-radius:16px">
+<div class="col">
+<p class="body">Deeper water raises f<span class="sub">c</span>, so the drive must go <span class="hl">up</span>: 1.421 Hz at 1.0 m.</p>
+<p class="body">The WRL wavemaker stops at <span class="hy">1.41 Hz</span>, exact tuning only at <span class="hy">h ≈ 0.90 m</span>.</p>
+<p class="body">At ε ≈ 0.037 the resonant band at 1 m spans about 1.408–1.435 Hz: 1.40 Hz falls outside, 1.42 and 1.43 Hz are out of reach.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="maxdepth">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#maxdepth{gap:22px}#maxdepth>*{flex-shrink:0}#maxdepth .col{gap:14px}#maxdepth .body{font-size:25px;line-height:1.35}#maxdepth .eq{font-size:28px}</style>
+<p class="eyebrow">What confused me was trivial</p>
+<h2>Not the minimum depth, the maximum, and not 3.14 m but 3 m</h2>
+<div class="row" style="gap:48px;flex:0 0 auto">
+<div class="col" style="border-top:4px solid var(--yel);padding-top:22px">
+<h3>1 m was the deepest, not the shallowest</h3>
+<p class="body">At first it looked like lucky serendipity: 1 m seemed the <span class="hm">minimum</span> depth needed. It is the opposite.</p>
+<p class="body">Deeper water raises the cut-off: f<span class="sub">c</span> = 0.697 Hz at 0.80 m, 0.7106 Hz at 1.0 m, 0.7143 Hz at 1.1 m. The paddle must run at 2f<span class="sub">c</span>. At 1.41 Hz, 1.0 m is about the <span class="hy">deepest</span> depth still inside the tongue (1.408–1.435 Hz); shallower works with a lower paddle frequency.</p>
+<p class="body"><span class="hl">It shows within 300 s, or not at all.</span> σ ≈ 0.024–0.037 s⁻¹: ×10 every 1–1.5 min, so 0.1 mm reaches 10 cm in 3–5 min. Whether it grows is set by depth and paddle frequency (the tongue), not by run length.</p><p class="body"><span class="hm">At 1 m it was always trapped.</span> f/2 = 0.705 Hz sits below f<span class="sub">c</span> = 0.7106 Hz; getting above the cut-off would need F ≥ 1.42 Hz, beyond the wavemaker. The propagating cross-wave only showed up in the second set (Dec 2026), at shallower depths where the cut-off is lower.</p>
+</div>
+<div class="col" style="border-top:4px solid var(--cyan);padding-top:22px">
+<h3>Why the cross-wave is 3 m, not 3.14 m</h3>
+<p class="eq">deep water, 0.705 Hz: L = g / (2πf²) = 3.14 m</p>
+<p class="body">But the walls fix the wavelength: n = 2 means exactly one wavelength across, <span class="hl">L = W = 3 m</span>. Depth does not choose the wavelength, it chooses the frequency: k<span class="sub">c</span>h = 2.09 is intermediate, tanh = 0.97, so f<span class="sub">c</span> = 0.7106 Hz instead of 0.721 Hz in deep water.</p>
+<p class="body"><span class="hm">Two matches, one in space and one in time.</span> In space: the cross-wave’s own intermediate-depth wavelength at f<span class="sub">c</span> is exactly W = 3 m; that is what the cut-off means (K = k<span class="sub">c</span>, k<span class="sub">x</span> = 0). In time: the paddle runs at 2f<span class="sub">c</span>. The primary needs no spatial match (0.79 m; 3 / 0.79 ≈ 3.8): it is uniform across the width and only pumps.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="regimes" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Water-depth regimes · <a href="https://danitchka79.github.io/Project-Halo/airy-wave-theory/" target="_blank" style="color:var(--yel)">live demo: Airy wave theory →</a></p>
+<h2>Deep, intermediate and shallow waves</h2>
+<p class="eq" style="font-size:36px">ω² = g k tanh(k h) · k = 2π/L</p>
+<div class="row" style="gap:48px;flex:0 0 auto">
+<div class="col" style="border-top:4px solid var(--cyan);padding-top:22px">
+<h3>Deep · kh &gt; π (h &gt; L/2)</h3>
+<p class="body" style="font-size:28px">tanh kh ≈ 1, so ω² = gk. The wave does not feel the bottom; motion dies out within about L/2 below the surface. Depth changes do nothing.</p>
+</div>
+<div class="col" style="border-top:4px solid var(--yel);padding-top:22px">
+<h3>Intermediate · π/10 &lt; kh &lt; π</h3>
+<p class="body" style="font-size:28px">The full tanh matters: the wave feels the bottom partly, and its frequency still depends on depth. Orbits are flattened ellipses near the bed.</p>
+</div>
+<div class="col" style="border-top:4px solid var(--mag);padding-top:22px">
+<h3>Shallow · kh &lt; π/10 (h &lt; L/20)</h3>
+<p class="body" style="font-size:28px">tanh kh ≈ kh, so c = √(gh): speed set by depth alone, no dispersion. Motion is nearly horizontal, the same top to bottom.</p>
+</div>
+</div>
+<table style="font-size:26px;margin-top:8px">
+<tr><th>Wave</th><th>Wavelength L</th><th>kh</th><th>Regime</th><th>Depth sensitivity d ln ω²/dh</th></tr>
+<tr><td class="k">Primary, 1.41 Hz</td><td>0.79 m</td><td>≈ 8</td><td>Deep</td><td>≈ 0: does not feel the bed</td></tr>
+<tr><td class="k">Cross-wave, n = 2, W = 3 m</td><td>3 m</td><td>2.09</td><td>Intermediate</td><td>0.127 m⁻¹: depth tunes it</td></tr>
+<tr><td class="k">Barnard &amp; Pritchard, n = 2</td><td>0.31 m</td><td>≈ 3.4</td><td>Near deep</td><td>small</td></tr>
+</table>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="airylive" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Airy wave theory</p>
+<h2>Deep, intermediate and shallow, interactively</h2>
+<div class="live" style="width:1568px;height:680px"><iframe data-src="https://danitchka79.github.io/Project-Halo/airy-wave-theory/#live" title="live tool" allow="fullscreen" style="width:1254px;height:544px;transform:scale(1.25);transform-origin:0 0"></iframe><a class="newtab" href="https://danitchka79.github.io/Project-Halo/airy-wave-theory/#live" target="_blank">open in new tab ↗</a></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="regime">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Where this sits in the literature</p>
+<h2>Open channel, not a closed tank</h2>
+<div class="row" style="gap:48px">
+<div class="col" style="border-top:4px solid var(--mute);padding-top:28px">
+<h3>Closed tank</h3>
+<p class="body">Lin &amp; Howard (1960), Garrett (1970): a wall opposite the wavemaker; the cross-wave is a discrete standing mode of the box, tuned in both directions.</p>
+<p class="dim"><b>Lin &amp; Howard tank:</b> 1.07 m long × 0.61 m wide, h ≈ 0.61 m (L/W ≈ 1.7). Garrett is theory, tested on their data.</p>
+</div>
+<div class="col" style="border-top:4px solid var(--cyan);padding-top:28px">
+<h3>Open channel</h3>
+<p class="body">Mahony (1972): progressive primary wave, absorbing far end. Narrower O(ε²) resonance and a higher threshold.</p>
+<p class="dim"><b>Mahony is theory;</b> tested by Barnard &amp; Pritchard (1972): bench-scale channel 0.306 m wide, h = 0.164 m (n = 2, k<span class="sub">c</span>h ≈ 3.4, near deep water).</p>
+</div>
+<div class="col" style="border-top:4px solid var(--mag);padding-top:28px">
+<h3>The WRL flume</h3>
+<p class="body">Beach, not a wall: the Mahony case. Still a large cross-wave, because f/2 lands on the n = 2 cut-off of this particular channel.</p>
+<p class="dim"><b>WRL flume:</b> 30 m long × 3 m wide, h = 1 m (L/W = 10).</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="lit" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#lit{gap:14px;padding-top:80px}#lit>*{flex-shrink:0}#lit .littab,#lit .littab th{font-size:19px;line-height:1.22}#lit .littab .tag{font-size:17px}#lit .littab td{padding:5px 16px 5px 0}#lit .littab th{padding:4px 16px 4px 0}</style><p class="eyebrow">What each study did, and did not do</p>
+<h2>Garrett’s theory, then a long channel</h2>
+<table class="littab">
+<tr><th style="width:250px">Study</th><th>What they did</th><th>Relation to Garrett’s theory</th><th>What they did not do</th></tr>
+<tr><td class="k">Lin &amp; Howard 1960<br><span class="tag">experiment + theory</span></td><td>Small closed tank, flap wavemaker, standing primary wave; mapped where cross-waves appear at f/2</td><td>The data Garrett later matched reasonably well</td><td>No long channel, no progressive primary wave</td></tr>
+<tr><td class="k">Garrett 1970<br><span class="tag">theory</span></td><td>Second-order theory, wavemakers at both ends: Mathieu equation for the cross-wave; finite-amplitude steady state</td><td>Establishes the parametric mechanism in a closed tank; cross-wave uniform along the tank</td><td>Linearised wavemaker condition; no cross-wave self-interaction; no progressive waves</td></tr>
+<tr><td class="k">Mahony 1972<br><span class="tag">theory</span></td><td>Long channel, progressive primary: cross-wave near cut-off, localised at the paddle, decays along the channel</td><td>Shows Garrett does not carry over to long channels</td><td>Same linearisations; his plane-wave stability criterion later contradicted by Jones (1984) and Miles</td></tr>
+<tr><td class="k">Barnard &amp; Pritchard 1972<br><span class="tag">experiment</span></td><td>Bench-scale channel, 0.306 m wide, h = 0.164 m: progressive primary, f/2 cross-wave in front of the paddle; growth/decay cycling</td><td>Could not confirm Mahony’s spatial decay: cross-waves never reached equilibrium, packets detached and ran downstream</td><td>No steady state; near deep water only (k<span class="sub">c</span>h ≈ 3.4); no large scale or intermediate depth</td></tr>
+<tr><td class="k">Barnard, Mahony &amp; Pritchard 1977; Miles 1990<br><span class="tag">experiment + theory</span></td><td>Torsional flap drives the antisymmetric mode directly, near its cut-off frequency</td><td>Not parametric: forced at the mode’s own frequency</td><td>No f/2 cross-wave; no below/above cut-off comparison</td></tr>
+<tr><td class="k">Jones 1984; Miles 1985; Lichter &amp; Chen 1987; Miles &amp; Becker 1988<br><span class="tag">theory</span></td><td>Nonlinear Schrödinger equation for the cross-wave envelope along a long channel</td><td>Garrett’s Mathieu becomes an envelope equation; “trapped” (Miles 1985), “evanescent” far from the paddle (Miles &amp; Becker)</td><td>Decay set by detuning, nonlinearity, damping, not the sign of k<span class="sub">x</span>²</td></tr>
+<tr><td class="k">Shemer &amp; Lichter 1987; Shemer &amp; Kit 1988<br><span class="tag">experiment</span></td><td>Long tank, near the cut-off of mode 5: four regimes vs forcing frequency and amplitude</td><td>Closest experimental map of regimes near cut-off</td><td>High mode, small scale; regimes not framed as below vs above cut-off</td></tr>
+<tr><td class="k">WRL flume<br><span class="tag">this work</span></td><td>3 m wide channel with beach; frequency, amplitude and depth sweeps (9 depths, 0.80–1.00 m; more to come); growth, free decay, damping, spectra at both ends</td><td>Mathieu growth at f/2 holds; Garrett’s closed-tank mode structure does not</td><td>Not yet: W(x), h(x) survey, phase test, exact tuning at h = 0.9 m</td></tr>
+</table>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="gaps" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#gaps{gap:14px;padding-top:84px}#gaps>*{flex-shrink:0}#gaps .qg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 32px;width:100%}#gaps .qcard{border-top:4px solid var(--cyan);padding-top:8px;opacity:.55}#gaps .qcard.isgap{opacity:1}#gaps .qcard.mg{border-color:var(--mag)}#gaps .qcard.ye{border-color:var(--yel)}#gaps .qt{margin:0;font-size:25px;font-weight:800;color:var(--ink)}#gaps .qb{margin:2px 0 0;font-size:19px;line-height:1.28;color:var(--body)}#gaps .gtag{display:inline-block;margin-top:4px;background:var(--mag);color:#0C0A12;font-weight:800;font-size:17px;padding:2px 10px;border-radius:12px}#gaps .strip{display:grid;grid-template-columns:2fr 1fr;gap:32px;border-top:2px solid rgba(255,255,255,.35);padding-top:10px}#gaps .strip p{margin:0;font-size:20px;line-height:1.3;color:var(--body)}#gaps .strip b{color:var(--ink)}</style>
+<p class="eyebrow">Back to the questions</p>
+<h2 style="font-size:64px">The same questions: what is new</h2>
+<div class="qg"><div class="qcard cy"><p class="qt">Beats</p><p class="qb">Why does the free cross-wave rise and fall every ≈ 178 s (and ≈ 84 s near the beach)? Which two modes are beating?</p></div><div class="qcard mg isgap"><p class="qt">Stay or go: evanescence</p><span class="gtag">gap: nobody sorts cross-waves by the cut-off</span><p class="qb">Below the cut-off, is it trapped at the paddle, and how fast does it decay along the flume? Above, does it travel down and back?</p></div><div class="qcard ye isgap"><p class="qt">Thresholds: the tongue</p><span class="gtag">gap: never mapped in a flume</span><p class="qb">At each depth: the minimum paddle amplitude that triggers it, and the lowest and highest paddle frequency that still do?</p></div><div class="qcard cy isgap"><p class="qt">Growth and time to instability</p><span class="gtag">gap: only an initial σ reported</span><p class="qb">How fast does it grow (σ), and how long until it shows? Is that set by the seed, the detuning or the forcing?</p></div><div class="qcard mg isgap"><p class="qt">Damping</p><span class="gtag">gap: not quantified</span><p class="qb">How long does it ring after the paddle stops (Q ≈ 1250?), and what damps it: walls, beach, paddle?</p></div><div class="qcard ye isgap"><p class="qt">Ideal vs imperfect</p><span class="gtag">gap: never separated</span><p class="qb">Which features would a perfect rectangular flume show, and which need an imperfection?</p></div><div class="qcard cy isgap"><p class="qt">Depth</p><span class="gtag">gap: intermediate cross-wave, deep primary</span><p class="qb">Does lowering the water move the cut-off, the tongue and the onset the way theory says?</p></div><div class="qcard mg isgap"><p class="qt">How big</p><span class="gtag">gap: amplification not reported</span><p class="qb">How much larger than the primary does it get (amplification), and what stops it growing?</p></div><div class="qcard ye"><p class="qt">Other modes</p><p class="qb">n = 1 (2:1, F ≈ 0.90 Hz): does it appear in longer runs? n = 3 can’t be pumped 2:1 here (needs 1.76 Hz): does it appear 1:1, with the paddle at ≈ 0.88 Hz?</p></div></div>
+<div class="strip"><p><span class="hl"><b>New in the method.</b></span> Numbers nobody reported: amplification, time to onset, σ, damping (Q ≈ 1250), beat periods. Systematic frequency × amplitude × depth sweeps (9 depths). A 3 m wide flume instead of 0.3 m bench channels. Next: CFD of the whole flume, probes anywhere, imperfections added one at a time.</p><p><span class="hy"><b>Outlook: use it or avoid it?</b></span> WECs (tap it, or keep floating OWCs from being pumped), wave pools, harbours. The cut-off and the tongue say which frequencies and depths to exploit or avoid.</p></div>
+<p class="small" style="margin:0;font-size:17px">Bright cards with a pink tag = gap in the literature. Literature checked from abstracts and the Miles &amp; Henderson (1990) review.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="data" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Measurements · run A, Upwave3</p>
+<h2>Fast growth, a 30-minute ring-down</h2>
+<div class="live" style="width:1568px;height:560px"><iframe data-src="tools/parametric.html#measured" title="live tool" allow="fullscreen" style="width:1206px;height:431px;transform:scale(1.3);transform-origin:0 0"></iframe></div>
+<p class="body">Band-pass (Butterworth, zero-phase) and Hilbert envelopes. <span class="hl">Cross-wave 0.6–0.8 Hz</span>; primary 1.25–1.6 Hz. Growth fit in magenta, free-decay fit in yellow. Deep periodic nodes in the decay.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="growth">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Growth · run A, 140–215 s</p>
+<h2>Locked to f/2 while forced</h2>
+<div class="nums" style="margin-top:24px">
+<div class="num m"><p class="big">σ ≈ 0.02 s⁻¹</p><p class="cap">envelope growth rate, 0.019–0.025 s⁻¹ (e-folding 40–53 s)</p></div>
+<div class="num y"><p class="big">ε ≈ 0.037</p><p class="cap">forcing strength implied by σ (0.036–0.039), with a ≈ 1.016 and ζ ≈ 0.0005</p></div>
+<div class="num"><p class="big">f ≈ 0.706 Hz</p><p class="cap">0.7056–0.7064 Hz from the phase slope during growth; f/2 = 0.705 Hz</p></div>
+</div>
+<p class="eq" style="margin-top:28px;font-size:34px">σ = (Ω/2)·[ ½√(q² − (a − 1)²) − ζ√a ], &nbsp; q = aε/2</p>
+<p class="lead" style="margin-top:16px">While the paddle runs, the cross-wave follows the forcing at f/2. Only after it stops does the water ring at its own frequencies.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="damping" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Free decay</p>
+<h2>Very lightly damped</h2>
+<div class="nums" style="margin-top:24px">
+<div class="num"><p class="big">ζ ≈ 0.0004</p><p class="cap">0.0004–0.0006 in run A free decay; ≈ 0.0003 in run B’s final decay</p></div>
+<div class="num y"><p class="big">Q ≈ 900–1500</p><p class="cap">quality factor of the cross mode</p></div>
+<div class="num m"><p class="big">~10× lower</p><p class="cap">than my earlier estimate, ζ ≈ 0.003–0.005</p></div>
+</div>
+<p class="lead" style="margin-top:32px">The earlier fits sat inside a beat cycle: an envelope falling into a beat node looks like damping. Fitting across many beats removes that bias.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="beats">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Periodic growth and decay</p>
+<h2>The decay beats: 178 s and 84 s</h2>
+<img class="shot" src="img/meas_mp2.png" alt="Run A free decay: Upwave3 and Downwave1 cross-wave signals with beat periods of about 177 s and 84 s marked" style="width:1568px;height:380px">
+<div class="row" style="gap:48px">
+<p class="body" style="flex:1"><span class="hl">Upwave, ≈ 178 s</span> at all three probes (autocorrelation peaks at 178, 356, 535, 713 s). Spacing lengthens through the decay: 139 → 181 → 206 s.</p>
+<p class="body" style="flex:1"><span class="hm">Downwave, ≈ 84 s</span>, early decay only (maxima at 475, 560, 641 s), then 163 and 326 s.</p>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="peaks" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Free-decay spectrum · run A, t &gt; 420 s</p>
+<h2>Two fixed peaks, one at each end</h2>
+<img class="shot" src="img/peaks_L30.png" alt="Free-decay spectra 0.700–0.725 Hz: Upwave3 peaks at 0.7088 and 0.7154 Hz, Downwave1 at 0.7101 Hz; dashed closed-channel mode lines m = 0–5 do not match" style="width:1568px;height:380px">
+<table style="font-size:26px">
+<tr><th></th><th>≈ 0.7088 Hz</th><th>≈ 0.7101 Hz</th></tr>
+<tr><td class="k">Strong at</td><td><span class="hl">Upwave</span>, near the wavemaker</td><td><span class="hm">Downwave</span>, near the beach</td></tr>
+<tr><td class="k">Repeatability</td><td>0.7083–0.7093 Hz over 5 decays, both runs</td><td>0.7101 (A), 0.7102 (B)</td></tr>
+<tr><td class="k">vs. cut-off 0.7106 Hz</td><td>1.8 mHz below</td><td>0.5 mHz below (≈ 1 bin)</td></tr>
+</table>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="modes">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">What the dashed lines are</p>
+<h2>Closed-channel modes m = 0–5</h2>
+<div class="row">
+<div class="col">
+<p class="body">If both ends were walls, the n = 2 cross mode would also stand along the flume with m half-wavelengths in L:</p>
+<p class="eq">K = √( k<span class="sub">c</span>² + (mπ/L)² )</p>
+<p class="eq">f<span class="sub">m</span> = √( g K tanh(K h) ) / 2π</p>
+<p class="body">k<span class="sub">c</span> = 2π/W = 2.094 m⁻¹, W = 3 m, h = 1 m, L = 30 m. m = 0 is the cut-off, uniform along the flume.</p>
+</div>
+<div class="col" style="flex:0 0 620px">
+<table>
+<tr><th>m</th><th>mπ/L (m⁻¹)</th><th>f<span class="sub">m</span> (Hz)</th></tr>
+<tr><td class="k">0</td><td>0</td><td>0.7106</td></tr>
+<tr><td class="k">1</td><td>0.105</td><td>0.7111</td></tr>
+<tr><td class="k">2</td><td>0.209</td><td>0.7125</td></tr>
+<tr><td class="k">3</td><td>0.314</td><td>0.7150</td></tr>
+<tr><td class="k">4</td><td>0.419</td><td>0.7184</td></tr>
+<tr><td class="k">5</td><td>0.524</td><td>0.7227</td></tr>
+</table>
+</div>
+</div>
+<p class="body"><span class="hm">Why they don’t explain the peaks:</span> 0.7088 Hz lies below m = 0, which no m can reach; the far end is a beach, not a wall; and fitting L freely gives 60–72 m, not 30 m.</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="trapped">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Interpretation</p>
+<h2>Trapped, or leaking along the flume?</h2>
+<div class="row">
+<img class="shot" src="img/diagram.png" alt="Plan and side views of the flume: hypothesis A wider near the paddle, hypothesis B shallower near the paddle; stations to measure at 1, 2, 3, 5, 8, 12 m and at Downwave" style="width:900px;height:451px;align-self:flex-start">
+<div class="col">
+<p class="body">0.7088 Hz is only <span class="hl">0.3% below</span> the n = 2 cut-off (0.7106 Hz): weakly trapped, decaying over metres.</p>
+<p class="body">Trapping needs a lower cut-off at the paddle: <span class="hl">wider</span> or <span class="hm">shallower</span>.</p>
+<p class="body">Forced at smaller depths it <span class="hm">travels</span> there and back along the flume, as a progressive cross-wave.</p>
+</div>
+</div>
+<table style="font-size:24px">
+<tr><th>Length of modified stretch</th><th>1 m</th><th>2 m</th><th>3 m</th><th>5 m</th><th>10 m</th><th>20 m</th></tr>
+<tr><td class="k">A · width (main 3.003 m)</td><td>+66 mm</td><td>+36 mm</td><td>+27 mm</td><td>+19 mm</td><td>+13 mm</td><td>+11 mm</td></tr>
+<tr><td class="k">B · depth (main 1.0 m)</td><td>−14.3 cm</td><td>−8.8 cm</td><td>−6.8 cm</td><td>−5.0 cm</td><td>−3.7 cm</td><td>−3.1 cm</td></tr>
+</table>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="squeezelive" class="">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Live · Energy squeeze</p>
+<h2>The energy squeeze: beach and flume</h2>
+<div class="live" style="width:1568px;height:680px"><iframe data-src="https://danitchka79.github.io/Project-Halo/airy-wave-theory/#shoal" title="live tool" allow="fullscreen" style="width:1254px;height:544px;transform:scale(1.25);transform-origin:0 0"></iframe><a class="newtab" href="https://danitchka79.github.io/Project-Halo/airy-wave-theory/#shoal" target="_blank">open in new tab ↗</a></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="edgewaves">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Same physics on the open coast</p>
+<h2>Edge waves and beach cusps</h2>
+<div class="row">
+<img class="shot" src="img/cusps_aerial.jpg" alt="Aerial photo of a long sandy coast with a regular, rhythmic scalloped shoreline" style="width:440px;height:510px;object-fit:cover;align-self:flex-start">
+<div class="col">
+<p class="body">Waves arriving straight onto a beach can pump a <span class="hl">standing edge wave at f/2</span>, trapped along the shore (Guza &amp; Davis 1974): the open-coast cross-wave.</p>
+<p class="body">Trapped by the <span class="hm">sloping bed</span>: refraction turns it back towards shore, the shoreline reflects it, and it decays offshore as e<span class="sup">−ky</span>, like our mode decaying along the flume as e<span class="sup">−κx</span>.</p>
+<p class="body">σ<sub>e</sub>² = g k<sub>e</sub> sin β, σ<sub>e</sub> = ω/2 → cusp spacing <span class="hl">λ = gT² sin β / π</span> (T = 8 s, tan β = 0.08: λ ≈ 16 m).</p>
+<table style="font-size:24px;margin-top:8px">
+<tr><th></th><th>WRL flume</th><th>Beach</th></tr>
+<tr><td class="k">Pump</td><td>primary wave along the flume, f</td><td>incident waves onshore, f</td></tr>
+<tr><td class="k">Response at f/2</td><td>cross-wave between the side walls</td><td>edge wave along the shore</td></tr>
+<tr><td class="k">Trapped by</td><td>walls; cut-off near the paddle</td><td>the beach slope</td></tr>
+</table>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="edgelive" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Live · Edge waves</p>
+<h2>Edge waves pumped at f/2 on a sloping beach</h2>
+<div class="live" style="width:1568px;height:680px"><iframe data-src="tools/parametric.html#pop-case-edge" title="live tool" allow="fullscreen" style="width:1568px;height:680px;transform:scale(1.0);transform-origin:0 0"></iframe></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="spar">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Same physics offshore</p>
+<h2>Spar-buoy OWC: pitch pumped by heave</h2>
+<div class="row">
+<div class="live" style="width:440px;height:510px;align-self:flex-start"><iframe data-src="tools/parametric.html#tile-case-owc" title="OWC spar buoy" allow="fullscreen" style="width:440px;height:510px"></iframe></div>
+<div class="col">
+<p class="body">A floating oscillating water column: power comes from the water column moving <span class="hl">relative to the buoy</span>. Tuning that column to swell needs a long tube, so the buoy is long.</p>
+<p class="body">Heave changes the draft and the pitch stiffness once per wave. It pumps roll and pitch when <span class="hm">T<sub>θ</sub> ≈ 2T<sub>z</sub></span>: deep-draft spars (small waterplane, low GM; here T<sub>z</sub> ≈ 9 s, T<sub>θ</sub> ≈ 18 s, so T<sub>θ</sub>/2 sits in the swell) and low-GM ships in head seas (wave encounter period ≈ T<sub>roll</sub>/2). Mathieu again: pitch and roll at f/2.</p>
+<p class="eqs" style="font-size:24px">Heave: T<sub>z</sub> = 2π√((m + A<sub>33</sub>) / (ρ g A<sub>wp</sub>)) &nbsp;·&nbsp; Roll/pitch: T<sub>θ</sub> = 2π√((I + A<sub>44</sub>) / (ρ g ∇ GM)) = 2πr<sub>g</sub>/√(g·GM)</p>
+<p class="body">Tank tests and models: <span class="hl">up to ~50% less power</span> (Giorgi et al. 2020); opening the air chamber shifts where it occurs (Davidson et al. 2021). A compact device has T<sub>θ</sub>/2 ≈ 2–3 s and escapes it.</p>
+<p class="small" style="color:var(--body)"><span class="hy">Usually the goal is a smaller OWC:</span> lower its natural frequency to the swell without a long column, e.g. with a <a href="https://pubs.aip.org/aip/pof/article/35/9/097110/2909945/On-using-Helmholtz-type-resonance-to-reduce-the" target="_blank" style="color:var(--cyan)">Helmholtz-type chamber (Phys. Fluids 35, 097110, 2023)</a>, PTO tuning or latching.</p>
+<table style="font-size:24px;margin-top:8px">
+<tr><th></th><th>WRL flume</th><th>Spar-buoy OWC</th></tr>
+<tr><td class="k">Pump</td><td>primary wave along the flume, f</td><td>buoy heave in the waves, f</td></tr>
+<tr><td class="k">Response at f/2</td><td>cross-wave between the side walls</td><td>pitch and roll of the buoy</td></tr>
+<tr><td class="k">Cost</td><td>a rocking pontoon</td><td>lost power, mooring loads</td></tr>
+</table>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="allcases" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Live · Same equation, six systems</p>
+<h2>Parametric resonance everywhere</h2>
+<div class="cgrid"><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#pop-person" title="Pumping a trapeze" allow="fullscreen" style="width:1000px;height:600px;transform:scale(0.5);transform-origin:0 0"></iframe></div><figcaption>Pumping a trapeze</figcaption></figure><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#tile-case-kap" title="Kapitza pendulum" allow="fullscreen" style="width:625px;height:375px;transform:scale(0.8);transform-origin:0 0"></iframe></div><figcaption>Kapitza pendulum</figcaption></figure><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#tile-case-owc" title="OWC spar buoy" allow="fullscreen" style="width:625px;height:375px;transform:scale(0.8);transform-origin:0 0"></iframe></div><figcaption>OWC spar buoy</figcaption></figure><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#tile-case-far" title="Faraday waves" allow="fullscreen" style="width:625px;height:375px;transform:scale(0.8);transform-origin:0 0"></iframe></div><figcaption>Faraday waves</figcaption></figure><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#tile-case-roll" title="Parametric roll of a ship" allow="fullscreen" style="width:625px;height:375px;transform:scale(0.8);transform-origin:0 0"></iframe></div><figcaption>Parametric roll of a ship</figcaption></figure><figure class="ctile"><div class="live" style="width:500px;height:300px"><iframe data-src="tools/parametric.html#tile-case-edge" title="Edge waves and beach cusps" allow="fullscreen" style="width:625px;height:375px;transform:scale(0.8);transform-origin:0 0"></iframe></div><figcaption>Edge waves and beach cusps</figcaption></figure></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+<section id="notdepth" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">A tempting alternative</p>
+<h2>Crest/trough depth change pumps, but does not set the peaks</h2>
+<div class="row" style="gap:48px">
+<div class="col" style="border-top:4px solid var(--cyan);padding-top:28px">
+<h3>The peaks outlive the waves</h3>
+<p class="body">They persist ~30 min after the paddle stops and do not move with burst amplitude (9–28 mm).</p>
+</div>
+<div class="col" style="border-top:4px solid var(--yel);padding-top:28px">
+<h3>The numbers are too big</h3>
+<p class="body">Splitting to 0.7154 / 0.7087 Hz needs h = 1.142 m under a crest and 0.962 m under a trough: +14 cm / −4 cm.</p>
+</div>
+<div class="col" style="border-top:4px solid var(--mag);padding-top:28px">
+<h3>It is the pump</h3>
+<p class="body">Depth modulation gives ε<span class="sub">h</span> ≈ 0.005 for 40 mm, ~7× below ε ≈ 0.037 from growth. Vertical acceleration of the primary wave is the likelier main pump.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="questions" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#questions{padding-top:96px;gap:16px}#questions>*{flex-shrink:0}#questions .q h3{font-size:24px}#questions .q p{font-size:19px;line-height:1.28}</style>
+<p class="eyebrow">Open research questions</p>
+<h2>What we still don’t know</h2>
+<div class="qgrid">
+<div class="q"><h3>1 · Trapped or leaking?</h3><p>0.7088 Hz is 0.3% below cut-off, and when forced at smaller depths it travels along the flume and back. Test: probe phase along x, the centre-max to wall-max distance, W(x) and h(x).</p></div>
+<div class="q"><h3>2 · What pumps it?</h3><p>Vertical acceleration of the primary wave, crest/trough depth change, or the paddle itself? Test: ε from growth vs. each estimate.</p></div>
+<div class="q y"><h3>3 · Garrett or Mahony bandwidth?</h3><p>Does the resonant band scale as ε (closed tank) or ε² (open channel)? Test: frequency sweeps at several amplitudes (Madras headroom).</p></div>
+<div class="q y"><h3>4 · Does the cross-wave shrink as forcing grows?</h3><p>Mahony predicts a shorter extent at higher amplitude; Barnard &amp; Pritchard could not confirm. Test: multi-probe profiles at stepped amplitudes.</p></div>
+<div class="q m"><h3>5 · Why so large in a weakly coupled channel?</h3><p>Does intermediate depth (k<span class="sub">c</span>h ≈ 2.1, vs. 3.4 for Barnard &amp; Pritchard) amplify it? Test: depth scan at fixed width (WRL at smaller depths &amp; Madras 4 m flume).</p></div>
+<div class="q m"><h3>6 · What sets the saturation?</h3><p>Self-interaction (frequency shift with amplitude), detuning out of the tongue, breaking, or spillage? Test: frequency tracking during growth.</p></div>
+<div class="q"><h3>7 · Where does the energy go after the paddle stops?</h3><p>ζ ≈ 0.0004: wall and bed friction, or leakage to the beach? Test: decay at both ends, with and without the beach.</p></div>
+<div class="q"><h3>8 · Steady state or limit cycle under steady forcing?</h3><p>Barnard &amp; Pritchard saw growth/decay cycling; our initial runs stopped for spillage. Test: long run at reduced amplitude.</p></div>
+<div class="q y"><h3>9 · Was that n = 3?</h3><p>Seen at lower paddle frequencies. It can’t be pumped 2:1 here (1.76 Hz), only 1:1 at F ≈ 0.88 Hz. Test: at F, a node on the centreline and antinodes at the walls.</p></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="next" class="alt">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">Next steps</p>
+<h2>Tests that can falsify it</h2>
+<div class="row" style="gap:48px">
+<div class="col">
+<h3><span class="hl">1 · Measure the flume</span></h3>
+<p class="body">Inside width W(x) at still-water level and mid-depth, ±1–2 mm, at 0.5, 1, 2, 3, 5, 8, 12 m and at Downwave. Depth h(x) ±5 mm. Wavemaker bay: gaps, water behind the paddle.</p>
+<h3><span class="hl">2 · Three-probe phase test</span></h3>
+<p class="body">0.7088 Hz should show no phase progression along the flume; higher components should.</p>
+<h3><span class="hy">6 · n = 3 at 0.88 Hz, 1:1 (to do)</span></h3>
+<p class="body">2:1 would need 1.76 Hz: out of reach. Run the paddle at ≈ 0.88 Hz and check at F: centreline probes (P1, P2, P8–P10) near zero, wall probe P7 large.</p>
+</div>
+<div class="col">
+<h3><span class="hm">3 · Dedicated experiment</span></h3>
+<p class="body">h = 0.9 m puts f/2 on the cut-off at 1.41 Hz (a = 1). Probe positions recorded.</p>
+<h3><span class="hm">4 · Second flume, then the paper</span></h3>
+<p class="body">Madras: 4 m wide, adjustable depth. Journal paper on the open-channel pathway.</p>
+<h3><span class="hy">5 · n = 1 slosh at 0.90 Hz (to do)</span></h3>
+<p class="body">Tuned, but weakly pumped: 20–50 min to show. My runs were not long enough. Run 45–60 min and look for a slow rise at 0.45 Hz.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="checks">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">To check</p>
+<h2>Predictions to test in the flume</h2>
+<div class="row" style="gap:48px">
+<div class="col">
+<h3><span class="hl">1 · n = 1 at 0.90 Hz: not known yet</span></h3>
+<p class="body">Runs too short to tell. Tuned (f/2 = 0.450 Hz on the n = 1 cut-off) but estimated weakly pumped (ε ≈ 0.015, σ ≈ 0.003–0.008 s⁻¹): it may need 20–50 min to show. <span class="hm">TO DO:</span> run 45–60 min at the largest safe height; look for a slow rise at 0.45 Hz.</p>
+<h3><span class="hl">2 · Edge of the window</span></h3>
+<p class="body">At h = 1.0 m, 1.40 Hz puts f/2 about 1.5% below cut-off (window ≈ 0.9%): no cross-wave expected. One paddle step decides it.</p>
+</div>
+<div class="col">
+<h3><span class="hm">3 · Trapped or travelling?</span></h3>
+<p class="body">Just below cut-off it stays at the paddle; just above it travels (e.g. 0.94 m at 1.41 Hz vs 0.822 m at 1.40 Hz). Record depth, paddle f and behaviour; the centre-max to wall-max distance is half the along-flume wavelength.</p>
+<h3><span class="hm">4 · Where does the seed come from?</span></h3>
+<p class="body">Onset time on the first run of the day; a longer, gentler ramp should delay it by minutes; the pre-start probe spectrum at 0.705 Hz gives the seed level.</p>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="summary">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#summary{gap:22px}</style><p class="eyebrow">Summary</p>
+<h2 style="font-size:60px;white-space:nowrap">What the flume is doing: serendipities and paradoxes</h2>
+<div class="nums" style="margin-top:16px">
+<div class="num"><p class="big" style="font-size:44px">Parametric resonance</p><p class="cap">The primary wave pumps the n = 2 cross mode at f/2, in the open-channel regime. Growth σ ≈ 0.02 s⁻¹.</p></div>
+<div class="num y"><p class="big" style="font-size:44px">Almost no damping</p><p class="cap">ζ ≈ 0.0004, Q ≈ 1000: the mode rings for half an hour.</p></div>
+<div class="num m"><p class="big" style="font-size:44px">Two fixed peaks</p><p class="cap">0.7088 Hz near the wavemaker, just below cut-off; 0.7101 Hz in the main channel; forced, it leaks along the flume. Their partners make the 178 s and 84 s beats.</p></div>
+</div>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;pointer-events:none;overflow:visible" aria-hidden="true"><defs><marker id="dampArr" markerUnits="userSpaceOnUse" markerWidth="26" markerHeight="26" refX="18" refY="13" orient="auto"><path d="M0,0 L26,13 L0,26 z" fill="#F2EE4A"/></marker></defs><path d="M 1030 442 Q 1040 502 906 522" fill="none" stroke="#F2EE4A" stroke-width="5" stroke-linecap="round" marker-end="url(#dampArr)"/></svg>
+<div style="position:absolute;left:1176px;top:508px;width:520px;display:flex;flex-direction:column;gap:10px"><div class="num" style="border-top-color:var(--cyan)"><p class="big" style="font-size:28px">Stay or go: the cut-off</p><p class="cap" style="font-size:19px;line-height:1.28">k<span class="sub">x</span>² = K² − k<span class="sub">c</span>². Below cut-off, k<span class="sub">x</span> is imaginary: evanescent, trapped at the paddle, it grows until it spills (h = 1 m). Above it, the cross-wave travels along the flume and back (h = 0.84 m). Near cut-off the along-flume group velocity c<span class="sub">g,x</span> → 0: as on a beach, the energy squeezes and piles up near the paddle instead of leaving.</p></div><div class="num m"><p class="big" style="font-size:28px">Shoaling in the flume</p><p class="cap" style="font-size:19px;line-height:1.28">As on a beach, the energy squeezes into a shorter wave: 3.14 m in deep water, 3 m across the flume (k<span class="sub">c</span>h = 2.09).</p></div></div>
+<img src="img/damping_zeta.png" alt="Free decay after a push at ζ = 0.0004, the flume: over four periods the amplitude barely drops" style="width:760px;height:237px;object-fit:contain;border-radius:12px;border:2px solid var(--line);flex-shrink:0;margin-top:-30px">
+<div class="num y" style="width:1000px;padding-top:8px;gap:4px;flex:none;margin-top:-14px"><p class="cap" style="font-size:20px;line-height:1.3"><b style="color:var(--ink)">Ideal vs imperfect:</b> the 2:1 lock at f/2, the exponential growth, the threshold and the tongue come from the ideal Mathieu equation; the seed, the two fixed peaks and their beats come from flume imperfections.</p></div>
+<div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;width:1500px"><img class="halo" src="img/halo.png" alt="Project Halo"><img class="partners" src="img/partners.png" alt="Partners: UNSW, USP, Government of Fiji, Swire Shipping"></div>
+<p class="small">Interactive model and data: <a href="https://danitchka79.github.io/Parametric-Instability/" target="_blank" style="color:var(--cyan)">danitchka79.github.io/Parametric-Instability</a></p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="rk4">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<p class="eyebrow">The integrator</p>
+<h2>Runge–Kutta: four slopes per step</h2>
+<div class="row">
+<div class="col">
+<p class="body">State y = (A, Ȧ), equation dy/dt = F(t, y). Step from t to t + h:</p>
+<table style="font-size:28px">
+<tr><td class="k">k₁ = F(t, y)</td><td>slope at the start</td></tr>
+<tr><td class="k">k₂ = F(t + h/2, y + h k₁/2)</td><td>midpoint, via k₁</td></tr>
+<tr><td class="k">k₃ = F(t + h/2, y + h k₂/2)</td><td>midpoint, via k₂</td></tr>
+<tr><td class="k">k₄ = F(t + h, y + h k₃)</td><td>end of the step</td></tr>
+</table>
+<p class="eq">y(t + h) = y + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)</p>
+</div>
+<div class="col" style="flex:0 0 620px">
+<div class="card m"><h3>Euler: one slope</h3><p class="body">y + h F(t, y). Error O(h) overall; an oscillator gains fake energy every cycle.</p></div>
+<div class="card"><h3>RK4: weighted average</h3><p class="body">RK4 weights 1-2-2-1 (Simpson’s 1-4-1 with the midpoint slope estimated twice) match the Taylor series to h⁴. Halve h, error drops 16×.</p></div>
+<div class="card y"><h3>Why it matters here</h3><p class="body">Numerical drift stays far below the real σ ≈ 0.02 s⁻¹ and ζ ≈ 0.0004, so growth and tongues are physical.</p></div>
+</div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="prelim">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#prelim{gap:24px;padding-top:96px}#prelim>*{flex-shrink:0}</style>
+<h2 style="font-size:52px;white-space:nowrap">Preliminary results: Time to onset</h2>
+<img src="img/onset_1208.png" alt="Onset time of the cross-wave at P1 (x = 1.731 m, centreline) against detuning F/2 − fc(h) and against the leftover cross-wave at paddle start; colour = water depth, marker size = paddle setting A" style="width:1568px;height:648px;object-fit:contain;background:#fff;border-radius:16px">
+<p class="body" style="font-size:26px;margin:0"><span class="hy">Onset threshold:</span> cross-wave &gt; 0.25 × primary at P1 (x = 1.731 m, centreline).</p>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="prelim2">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#prelim2{gap:24px;padding-top:96px}#prelim2>*{flex-shrink:0}</style>
+<h2 style="font-size:52px;white-space:nowrap">Preliminary results: Amplification 1.73 m from the paddle</h2>
+<img src="img/amp_map_1208.png" alt="Maximum cross-wave / primary at P1 (x = 1.731 m, centreline): left, water depth against paddle frequency with the line F = 2 fc(h); right, amplification against detuning F/2 − fc(h), coloured by paddle setting A" style="width:1568px;height:608px;object-fit:contain;background:#fff;border-radius:16px">
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="prelim3">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#prelim3{gap:24px;padding-top:96px}#prelim3>*{flex-shrink:0}</style>
+<h2 style="font-size:52px;white-space:nowrap">Preliminary results: Amplification at the paddle</h2>
+<img src="img/amp_map_paddle.png" alt="Maximum cross-wave / primary at P0, the paddle probe: left, water depth against paddle frequency with the line F = 2 fc(h); right, amplification against detuning F/2 − fc(h), coloured by paddle setting A" style="width:1568px;height:608px;object-fit:contain;background:#fff;border-radius:16px">
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="tfa">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#tfa{gap:16px;padding-top:96px}#tfa>*{flex-shrink:0}#tfa .tr{display:flex;align-items:center;gap:24px}#tfa .tl{width:230px;margin:0;font-size:34px;font-weight:800;color:var(--ink);line-height:1.15}#tfa img.sc{display:block;width:1236px;height:410px;object-fit:contain;background:#fff;border-radius:12px}</style>
+<h2>Time-frequency analysis</h2>
+<div class="tr"><p class="tl">Triggered</p><img class="sc" src="img/cwt_triggered.png" alt="Wavelet scalogram at P1, h = 0.900 m, A = 0.05, F = 1.4 Hz: strong response at F/2 = 0.70 Hz that rings for over 1000 s after the paddle stops"></div>
+<div class="tr"><p class="tl">Not triggered</p><img class="sc" src="img/cwt_not_triggered.png" alt="Wavelet scalogram at P1, h = 0.929 m, A = 0.03, F = 1.4 Hz: only the primary at 1.4 Hz, nothing at F/2 = 0.70 Hz"></div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+</section>
+
+<section id="cfd">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#cfd{gap:24px;padding-top:96px}#cfd>*{flex-shrink:0}</style>
+<h2>Preliminary results: CFD (Fluent)</h2>
+<div class="row" style="gap:28px;flex:none;align-items:center">
+<video src="video/cfd_flume.mp4" poster="video/cfd_flume_still.jpg" controls preload="metadata" playsinline muted aria-label="Fluent simulation of the flume: free-surface elevation, flume_cross_y2_10L_s10_ry_ry, t = 0 to 7 s" style="display:block;width:640px;height:386px;object-fit:contain;background:#fff;border-radius:12px;flex:none"></video>
+<img src="img/grid_convergence.png" alt="Grid convergence: free-surface elevation against time at four centreline probes (x = −15.8, −15.5, −15.0, −14.0 m) for three meshes, 7.25 M, 29 M and 58 M cells" style="display:block;width:900px;height:450px;object-fit:contain;background:#fff;border-radius:12px;flex:none">
+</div>
+<h3 style="font-size:34px;margin:4px 0 -10px">Why CFD?</h3>
+<div class="nums" style="margin-top:0;gap:28px">
+<div class="num"><p class="big" style="font-size:32px">Probes anywhere</p><p class="cap" style="font-size:22px">at the walls, on the nodes, anywhere along the flume</p></div>
+<div class="num m"><p class="big" style="font-size:32px">Velocity, vorticity, pressure</p><p class="cap" style="font-size:22px">the full flow field, not only the surface elevation</p></div>
+<div class="num y"><p class="big" style="font-size:32px">Geometry</p><p class="cap" style="font-size:22px">width, depth, length, beach, and imperfections added one at a time</p></div>
+<div class="num"><p class="big" style="font-size:32px">Wave settings</p><p class="cap" style="font-size:22px">paddle frequency (with or without modulation), amplitude and run length beyond the wavemaker’s limits</p></div>
+</div>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+
+</section>
+
+<section id="allfigs">
+<img class="bgimg" src="img/wave_bg.png" alt="">
+<div class="bgveil"></div>
+<style>#allfigs{gap:18px;padding-top:96px}#allfigs>*{flex-shrink:0}</style>
+<h2 style="font-size:42px;white-space:nowrap">Strategy: Calculate everything and plot everything against everything</h2>
+<video src="video/all_figs.mp4" poster="video/all_figs_still.jpg" controls preload="metadata" playsinline muted aria-label="All 283 figures from plot_cw_all, in the order they were made, 1 s each" style="display:block;width:1440px;height:810px;object-fit:contain;background:#fff;border-radius:12px;flex:none"></video>
+<img class="wrl" src="img/wrl_band.png" alt="UNSW Water Research Laboratory">
+<img class="wrllogo" src="img/wrl_logo.png" alt="WRL logo">
+</section>
+</div></div>
+<script>
+{const K='deckEdits:'+document.title;let E=null;try{E=JSON.parse(localStorage.getItem(K)||'null')}catch(_){}
+const emb=document.getElementById('embeddedEdits');const B=emb?JSON.parse(emb.textContent):null;const M=Object.assign({},B&&B.slides||{},E&&E.slides||{});
+const HS=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};window.__HS=HS;window.__base={};document.querySelectorAll('#deck>section').forEach(sec=>window.__base[sec.id]=HS(sec.innerHTML));const BS=Object.assign({},B&&B.base||{},E&&E.base||{});for(const id in M){const sec=document.getElementById(id);if(sec&&(BS[id]===undefined||BS[id]===window.__base[id]))sec.innerHTML=M[id]}window.__noteEdits=Object.assign({},B&&B.notes||{},E&&E.notes||{});}
+</script>
+<div id="notes"></div>
+<div id="edbar"><span>Editing: click any text. Saved in this browser automatically.</span><button id="edsave" title="Download this deck with your edits as a new HTML file">⬇ Save as file</button><button id="edreset" title="Discard edits made in this browser">Reset edits</button></div>
+<div id="nav"><button id="pv" title="Previous (←)">◀</button><span id="num"></span><button id="nx" title="Next (→)">▶</button><button id="eb" title="Edit text on the slides and notes (E)">✎ Edit</button><button id="fb" title="Full screen (F)">⛶</button></div>
+<script>
+{const NOTES=[];
+
+const S=[...document.querySelectorAll('#deck>section')],deck=document.getElementById('deck');let cur=0;
+const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);deck.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`};
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));
+ for(const f of S[cur].querySelectorAll('iframe[data-src]'))if(!f.src)f.src=f.dataset.src;
+ document.getElementById('num').textContent=(cur+1)+' / '+S.length;
+ try{history.replaceState(null,'','#'+(cur+1))}catch(e){}};
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('[contenteditable="true"]'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){go(cur+1);e.preventDefault()}else if(['ArrowLeft','PageUp'].includes(e.key)){go(cur-1);e.preventDefault()}
+ else if(e.key==='e'||e.key==='E')toggleEdit();else if(e.key==='f'||e.key==='F')toggleFS();else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1)});
+const toggleFS=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}};
+document.getElementById('pv').onclick=()=>go(cur-1);document.getElementById('nx').onclick=()=>go(cur+1);
+document.getElementById('fb').onclick=toggleFS;
+const EK='deckEdits:'+document.title,TXT='h1,h2,h3,p,li,td,th,figcaption,.eyebrow';
+const clean=sec=>{const c=sec.cloneNode(true);c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));c.querySelectorAll('[data-ed]').forEach(e=>e.removeAttribute('data-ed'));
+ c.querySelectorAll('iframe[data-src],iframe[data-tool]').forEach(f=>f.removeAttribute('src'));c.querySelectorAll('img[data-img]').forEach(i=>i.removeAttribute('src'));return c.innerHTML};
+const store=()=>{let E={slides:{},notes:{}};try{E=JSON.parse(localStorage.getItem(EK)||'null')||E}catch(_){}return E};
+const save=(E)=>{try{localStorage.setItem(EK,JSON.stringify(E))}catch(_){}};
+let editing=false;
+const toggleEdit=()=>{editing=!editing;document.body.classList.toggle('editing',editing);document.getElementById('eb').classList.toggle('ed-on',editing);document.getElementById('eb').textContent=editing?'✓ Done':'✎ Edit';
+ S.forEach(sec=>sec.querySelectorAll(TXT).forEach(el=>{if(el.closest('.live,iframe'))return;if(editing){el.setAttribute('contenteditable','true');el.setAttribute('data-ed','')}else{el.removeAttribute('contenteditable');el.removeAttribute('data-ed')}}));
+ const n=document.getElementById('notes');if(editing){n.setAttribute('contenteditable','true');n.classList.add('on')}else n.removeAttribute('contenteditable')};
+document.getElementById('eb').onclick=toggleEdit;
+deck.addEventListener('input',e=>{const sec=e.target.closest('#deck>section');if(!sec)return;const E=store();E.slides[sec.id]=clean(sec);E.base=E.base||{};E.base[sec.id]=window.__base[sec.id];save(E)});
+document.getElementById('notes').addEventListener('input',()=>{NOTES[cur]=document.getElementById('notes').innerHTML;const E=store();E.notes[cur]=NOTES[cur];save(E)});
+document.getElementById('edreset').onclick=()=>{if(confirm('Discard all edits made in this browser and reload?')){try{localStorage.removeItem(EK)}catch(_){}location.reload()}};
+document.getElementById('edsave').onclick=()=>{const E=store();const d=document.documentElement.cloneNode(true);
+ d.querySelector('body').classList.remove('editing');d.querySelectorAll('#deck>section').forEach(sec=>{sec.classList.remove('on');sec.innerHTML=clean(sec)});
+ d.querySelector('#deck').removeAttribute('style');const nt=d.querySelector('#notes');nt.innerHTML='';nt.removeAttribute('contenteditable');nt.classList.remove('on');
+ const eb=d.querySelector('#eb');eb.classList.remove('ed-on');eb.textContent='✎ Edit';
+ let emb=d.querySelector('#embeddedEdits');if(!emb){emb=document.createElement('script');emb.type='application/json';emb.id='embeddedEdits';d.querySelector('#stage').after(emb)}
+ const prev=document.getElementById('embeddedEdits');const P=prev?JSON.parse(prev.textContent):{notes:{}};emb.textContent=JSON.stringify({slides:{},notes:Object.assign({},P.notes||{},E.notes||{})}).replace(/</g,'\\u003c');
+ const html='<!DOCTYPE html>\n'+d.outerHTML;const fn=(document.title.replace(/[^\w\- ]+/g,'').trim()||'deck')+' (edited).html';
+ const plain=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+ if(window.claude&&window.claude.use){window.claude.use('downloads').then(dl=>dl?dl.save({filename:fn,data:html}):plain()).catch(()=>plain())}else plain()};
+go((parseInt(location.hash.slice(1))||1)-1);}
+</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#"||h==="")return;e.preventDefault();e.stopPropagation();try{window.open(a.href,"_blank","noopener")}catch(err){}},true);</script>
+</body></html>

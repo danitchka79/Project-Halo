@@ -49,7 +49,7 @@ h2{font-size:clamp(22px,2.4vw,30px);line-height:1.1;margin:0 0 12px;font-weight:
 .regime small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:6px}
 .reads{display:grid;grid-template-columns:1fr;gap:4px;font-size:15px}
 .reads div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
-.stp{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:2px}.stp i{display:block;height:100%;width:0;background:#1FE6C6;border-radius:4px}.stp i.hot{background:#FF8A00}.stp i.brk{background:#E5484D}.stpT{display:block;font-size:12.5px;color:var(--soft);margin-top:3px;line-height:1.3}
+.stp{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:2px}.stp i{display:block;height:100%;width:0;background:#1FE6C6;border-radius:4px}.stp i.hot{background:#FF8A00}.stp i.brk{background:#FF1493}.stpT{display:block;font-size:12.5px;color:var(--soft);margin-top:3px;line-height:1.3}
 .zsl{margin:8px 0 4px}.zsl label{display:flex;justify-content:space-between;font-size:13.5px}.zsl small{display:block;font-size:12.5px;color:var(--soft)}
 .tabs{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .tabs button.on{background:#1FE6C6;border-color:#1FE6C6;color:#06262D;font-weight:700}
@@ -59,7 +59,7 @@ body.ptab .band{display:none}body.ptab #plots{display:block}#plots{display:none}
 .pxr{margin-bottom:10px}.pxr label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}.pxr.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pxr.chk{display:flex;gap:18px}.pxr.chk label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
 .px select,.px input[type=number]{font:500 14px Archivo,sans-serif;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .px h3{font-size:14px;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
-#pxSvg{width:100%;height:min(62vh,560px);display:block;color:var(--ink)}.pxh,.pxn{font-size:13px;color:var(--soft);margin:8px 0 0}
+#pxSvg .pxDel{cursor:pointer}#pxSvg{width:100%;height:min(62vh,560px);display:block;color:var(--ink);cursor:crosshair;user-select:none;-webkit-user-select:none}.pxd{display:block;font-size:12px;line-height:1.35;color:var(--soft);margin-top:4px}.defn{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}.pxh,.pxn{font-size:13px;color:var(--soft);margin:8px 0 0}
 .reads b{font-variant-numeric:tabular-nums;white-space:nowrap}
 label{font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
 label b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -158,7 +158,7 @@ th{font-weight:700}
 <div class="eqs">
 <div class="eq"><p>Surface and dispersion</p><div class="f">η = a cos(kx − ωt), ω² = g k tanh(kh)</div><p>One relation links period, wavelength and depth.</p><svg class="mini" data-p="disp" role="img" aria-label="Graph for the current slider values"></svg><svg class="mini ts" data-t="disp" role="img" aria-label="Time series for the current slider values"></svg></div>
 <div class="eq"><p>Velocity potential</p><div class="f">φ = (a g/ω) · cosh k(z+h)/cosh kh · sin(kx − ωt)</div><p>z measured upwards from still water, bed at z = −h.</p><svg class="mini" data-p="phi" role="img" aria-label="Graph for the current slider values"></svg><svg class="mini ts" data-t="phi" role="img" aria-label="Time series for the current slider values"></svg></div>
-<div class="eq"><p>Particle orbit semi-axes at depth z</p><div class="f">A = a cosh k(z+h)/sinh kh, B = a sinh k(z+h)/sinh kh</div><div class="zsl"><label>Depth z <b class="zV"></b></label><input class="zS" type="range" min="0" max="1000" aria-label="Depth z below still water"><small class="zR" data-k="orb"></small></div><p>Horizontal A, vertical B. At the bed B = 0, A = a/sinh kh. A² − B² = a²/sinh² kh is the same at every depth: all orbits share foci at ±a/sinh kh.</p><svg class="mini" data-p="orb" role="img" aria-label="Graph for the current slider values"></svg><p class="leg"><span style="color:#0E7C86;font-weight:700">A</span>, <span style="color:#C2410C;font-weight:700">B</span>; <b>solid line</b>: A² − B² = a²/sinh² kh (constant); <span style="color:#7C3AED;font-weight:700">dashed</span>: A² + B² = a² cosh 2k(z+h)/sinh² kh. Inset: five orbits drawn about one centre, evenly spaced from the surface down to the bed (or down to L/4 in deep water, where the motion has already fallen to a fifth); all share the foci ±a/sinh kh (yellow), and the bed orbit is the line between them.</p><svg class="mini ts" data-t="orb" role="img" aria-label="Time series for the current slider values"></svg></div>
+<div class="eq"><p>Particle orbit semi-axes at depth z</p><div class="f">A = a cosh k(z+h)/sinh kh, B = a sinh k(z+h)/sinh kh</div><div class="zsl"><label>Depth z <b class="zV"></b></label><input class="zS" type="range" min="0" max="1000" aria-label="Depth z below still water"><small class="zR" data-k="orb"></small></div><p>Horizontal A, vertical B. At the bed B = 0, A = a/sinh kh. A² − B² = a²/sinh² kh is the same at every depth: all orbits share foci at ±a/sinh kh.</p><svg class="mini" data-p="orb" role="img" aria-label="Graph for the current slider values"></svg><p class="leg"><span style="color:#0000FF;font-weight:700">A</span>, <span style="color:#FF1493;font-weight:700">B</span>; <b>solid line</b>: A² − B² = a²/sinh² kh (constant); <span style="color:#7C3AED;font-weight:700">dashed</span>: A² + B² = a² cosh 2k(z+h)/sinh² kh. Inset: five orbits drawn about one centre, evenly spaced from the surface down to the bed (or down to L/4 in deep water, where the motion has already fallen to a fifth); all share the foci ±a/sinh kh (yellow), and the bed orbit is the line between them.</p><svg class="mini ts" data-t="orb" role="img" aria-label="Time series for the current slider values"></svg></div>
 <div class="eq"><p>Phase and group speed</p><div class="f">c = ω/k, c<sub>g</sub> = (c/2)(1 + 2kh/sinh 2kh)</div><p>Energy travels at c<sub>g</sub>: c/2 in deep water, c in shallow.</p><svg class="mini" data-p="spd" role="img" aria-label="Graph for the current slider values"></svg><svg class="mini ts" data-t="spd" role="img" aria-label="Time series for the current slider values"></svg></div>
 <div class="eq"><p>Dynamic pressure</p><div class="f">p′ = ρ g a cosh k(z+h)/cosh kh · cos(kx − ωt)</div><div class="zsl"><label>Depth z <b class="zV"></b></label><input class="zS" type="range" min="0" max="1000" aria-label="Depth z below still water"><small class="zR" data-k="prs"></small></div><p>Felt at the bed only when kh is not large.</p><svg class="mini" data-p="prs" role="img" aria-label="Graph for the current slider values"></svg><svg class="mini ts" data-t="prs" role="img" aria-label="Time series for the current slider values"></svg></div>
 <div class="eq"><p>Depth sensitivity of frequency</p><div class="f">d ln ω²/dh = 2k/sinh 2kh</div><p>Zero in deep water, 1/h in shallow water. 0.127 m⁻¹ for the WRL cross-wave.</p><svg class="mini" data-p="sens" role="img" aria-label="Graph for the current slider values"></svg></div>
@@ -174,23 +174,24 @@ th{font-weight:700}
 </section>
 <section id="plots" class="band">
 <h2>Plot explorer</h2>
-<p class="lede">Pick any quantity against any input. Everything not on the x axis stays at the values below; changing them here also moves the explainer. Linear (Airy) theory throughout; forces use Morison's equation on a vertical cylinder.</p>
+<p class="lede">Pick any quantity against any input. Everything not on the x axis stays at the values below; changing them here also moves the explainer. Linear (Airy) theory throughout; forces use Morison's equation on a vertical circular cylinder or rectangular box.</p>
 <div class="px">
 <div class="pxc card">
-<div class="pxr"><label>x axis<select id="pxX"></select></label></div>
+<div class="pxr"><label>x axis<select id="pxX"></select></label><small class="pxd" id="pxDx"></small></div>
 <div class="pxr two"><label>from<input id="pxX0" type="number" step="any"></label><label>to<input id="pxX1" type="number" step="any"></label></div>
-<div class="pxr"><label>y (left axis)<select id="pxY1"></select></label></div>
-<div class="pxr"><label>y (right axis)<select id="pxY2"></select></label></div>
+<div class="pxr"><label>y (left axis)<select id="pxY1"></select></label><small class="pxd" id="pxD1"></small></div>
+<div class="pxr"><label>y (right axis)<select id="pxY2"></select></label><small class="pxd" id="pxD2"></small></div>
 <div class="pxr chk"><label><input type="checkbox" id="pxLX"> log x</label><label><input type="checkbox" id="pxLY"> log y</label></div>
 <h3>Fixed values</h3>
-<div class="pxr two"><label>depth h (m)<input id="pv_h" type="number" step="any" min="0.01"></label><label>period T (s)<input id="pv_T" type="number" step="any" min="0.1"></label></div>
-<div class="pxr two"><label>height H (m)<input id="pv_H" type="number" step="any" min="0"></label><label>depth below still water, −z (m)<input id="pv_z" type="number" step="any" min="0"></label></div>
-<h3>Cylinder (Morison)</h3>
-<div class="pxr two"><label>diameter D (m)<input id="pv_D" type="number" step="any" min="0.001" value="0.3"></label><label>water ρ (kg/m³)<input id="pv_r" type="number" step="any" value="1025"></label></div>
-<div class="pxr two"><label><span>drag coefficient C<sub>D</sub></span><input id="pv_Cd" type="number" step="any" value="1.0"></label><label><span>inertia coefficient C<sub>M</sub></span><input id="pv_Cm" type="number" step="any" value="2.0"></label></div>
+<div class="pxr two"><label><span class="defn" title="Still water depth.">depth h (m)</span><input id="pv_h" type="number" step="any" min="0.01"></label><label><span class="defn" title="Wave period: time between successive crests at a point.">period T (s)</span><input id="pv_T" type="number" step="any" min="0.1"></label></div>
+<div class="pxr two"><label><span class="defn" title="Wave height, crest to trough (= 2a).">height H (m)</span><input id="pv_H" type="number" step="any" min="0"></label><label><span class="defn" title="Depth of the point where velocities, pressure and local forces are evaluated.">depth below still water, −z (m)</span><input id="pv_z" type="number" step="any" min="0"></label></div>
+<h3>Structure (Morison)</h3>
+<div class="pxr two"><label>shape<select id="pv_shape"><option value="cyl">Circular cylinder</option><option value="box">Rectangular box</option></select></label><label id="lbBox" hidden><span>length along the waves L<sub>b</sub> (m)</span><input id="pv_Lb" type="number" step="any" min="0.001" value="0.3"></label></div>
+<div class="pxr two"><label><span id="dLab">diameter D (m)</span><input id="pv_D" type="number" step="any" min="0.001" value="0.3"></label><label>water ρ (kg/m³)<input id="pv_r" type="number" step="any" value="1025"></label></div>
+<div class="pxr two"><label><span class="defn" title="Drag coefficient: scales the separated-flow drag ½ρC_D D u|u|. About 0.6–1.2 for a cylinder (depends on KC, Re and roughness), about 2 for a square box.">drag coefficient C<sub>D</sub></span><input id="pv_Cd" type="number" step="any" value="1.0"></label><label><span class="defn" title="Inertia coefficient C_M = 1 + C_a: Froude–Krylov pressure force (1) plus added mass (C_a). Potential-flow value 2.0 for a cylinder, about 2.2 for a square box.">inertia coefficient C<sub>M</sub></span><input id="pv_Cm" type="number" step="any" value="2.0"></label></div>
 <p class="pxn" id="pxNote"></p>
 </div>
-<div class="pxg card"><svg id="pxSvg" role="img" aria-label="Plot of the chosen quantities"></svg><p class="pxh" id="pxHov">Hover the plot to read values. Yellow dot = the fixed values.</p></div>
+<div class="pxg card"><svg id="pxSvg" role="img" aria-label="Plot of the chosen quantities"></svg><button type="button" id="pxClr" hidden style="margin-top:8px">Clear all data tips</button><p class="pxh" id="pxHov">Hover to read values; left-click to pin a data tip; ✕ on a tip or right-click removes it. Yellow dot = the fixed values.</p></div>
 </div>
 </section>
 
@@ -285,11 +286,12 @@ const fmtE=(v,u)=>{const P=[[1e9,'G'],[1e6,'M'],[1e3,'k']];for(const [d,pre] of 
 function stepInfo(W){const Hm=0.142*W.L*Math.tanh(W.kh),f=st.Hw/Hm,ur=st.Hw*W.L*W.L/W.h**3,b=$('stpB');b.style.width=Math.min(100,100*f)+'%';b.className=f>=1?'brk':f>0.5?'hot':'';
  $('wV').textContent=fmtL(st.Hw)+' · H/L '+(st.Hw/W.L).toPrecision(2);
  $('stpT').textContent=(f>=1?'Breaks: above the limit ':Math.round(100*f)+'% of the breaking limit ')+'H_max = 0.142 L tanh kh = '+fmtL(Hm)+(Hm<0.78*W.h?'':' (depth limit 0.78h = '+fmtL(0.78*W.h)+')')+'. '+(f>=1?'':st.Hw/W.L<0.01&&ur<10?'Linear (Airy) theory is good.':ur>26?'Ursell > 26: shallow nonlinear, use cnoidal theory.':'Steep: Stokes corrections matter.')}
+const READDEF={"kh": "Relative depth: depth times wavenumber. kh > π is deep water, kh < π/10 shallow.", "h/L": "Depth over wavelength. Deep above 1/2, shallow below 1/20.", "Wavelength L": "Horizontal distance between successive crests, from ω² = gk tanh kh.", "Frequency f": "Crests per second at a fixed point, 1/T.", "Phase speed c": "Speed of an individual crest, L/T.", "Group speed": "Speed at which wave energy and wave groups travel.", "Group / phase": "c_g/c: 1/2 in deep water, 1 in shallow water.", "Wave height H": "Crest-to-trough height (= 2a).", "Steepness H/L": "Linear theory is good below about 0.01; deep-water waves break near 0.142.", "H/h": "Wave height over depth; depth-limited breaking near 0.78.", "Ursell HL²/h³": "Nonlinearity versus dispersion. Above about 26 use cnoidal theory instead of Airy or Stokes.", "Energy E = ρgH²/8": "Mean wave energy per square metre of sea surface, half kinetic and half potential.", "Energy per wave, per m of crest": "Energy in one wavelength per metre of crest length, E·L.", "Power per m of crest, E·c_g": "Wave energy flux (power) per metre of crest.", "Bed motion / surface": "Horizontal orbit size at the bed relative to the surface, 1/cosh kh."};
 function readout(W){
  const reg=regimeOf(W.kh);$('regime').firstChild.nodeValue=reg;
  $('regSub').textContent=reg==='Deep'?'The wave does not feel the bottom.':reg==='Shallow'?'Speed set by depth alone, c = √(gh).':'Feels the bottom partly; depth still shifts its frequency.';
  const rows=[['kh',W.kh.toFixed(W.kh<1?3:2)],['h/L',(W.h/W.L).toFixed(3)],['Wavelength L',fmtL(W.L)],['Frequency f',(1/W.T).toFixed(W.T<10?3:4)+' Hz'],['Phase speed c',fmt(W.c,'m/s')],['Group speed',fmt(W.cg,'m/s')],['Group / phase',(W.cg/W.c).toFixed(3)],['Wave height H',fmtL(st.Hw)],['Steepness H/L',(st.Hw/W.L).toPrecision(2)],['H/h',(st.Hw/W.h).toPrecision(2)],['Ursell HL²/h³',(st.Hw*W.L*W.L/W.h**3).toPrecision(2)],['Energy E = ρgH²/8',fmtE(1025*g*st.Hw**2/8,'J/m²')],['Energy per wave, per m of crest',fmtE(1025*g*st.Hw**2/8*W.L,'J/m')],['Power per m of crest, E·c_g',fmtE(1025*g*st.Hw**2/8*W.cg,'W/m')],['Bed motion / surface',(W.kh>700?0:1/Math.cosh(W.kh)).toFixed(3)]];
- stepInfo(W);$('reads').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+ stepInfo(W);$('reads').innerHTML=rows.map(([k,v])=>`<div><span${READDEF[k]?` class="defn" title="${READDEF[k]}"`:''}>${k}</span><b>${v}</b></div>`).join('');
  const lo=Math.log10(0.003),hi=Math.log10(3),pos=v=>Math.min(100,Math.max(0,(Math.log10(v)-lo)/(hi-lo)*100));
  $('hlz').style.setProperty('--a',pos(1/20)+'%');$('hlz').style.setProperty('--b',pos(0.5)+'%');$('hlm').style.left=pos(W.h/W.L)+'%';
  $('hlv').innerHTML='<b>h / L = '+(W.h/W.L).toPrecision(2)+'</b>: depth '+fmtL(W.h)+' against wavelength '+fmtL(W.L)+'. Shallow when the depth is under a twentieth of the wavelength.';
@@ -301,7 +303,7 @@ function chart(){
  const X=v=>m.l+(Math.log10(v)-x0)/(x1-x0)*(Wd-m.l-m.r),Y=v=>Hd-m.b-v*(Hd-m.t-m.b)/1.05;
  const nar=Wd<520;let o='';
  o+=`<rect x="${X(0.03)}" y="${m.t}" width="${X(Math.PI/10)-X(0.03)}" height="${Hd-m.t-m.b}" fill="#E39B4B" opacity=".28"/>`;
- o+=`<rect x="${X(Math.PI)}" y="${m.t}" width="${X(30)-X(Math.PI)}" height="${Hd-m.t-m.b}" fill="#0E7C86" opacity=".16"/>`;
+ o+=`<rect x="${X(Math.PI)}" y="${m.t}" width="${X(30)-X(Math.PI)}" height="${Hd-m.t-m.b}" fill="#0000FF" opacity=".16"/>`;
  o+=`<text x="${(X(0.03)+X(Math.PI/10))/2}" y="${Hd-m.b-8}" text-anchor="middle" font-size="13" fill="currentColor">Shallow</text>`;
  o+=`<text x="${(X(Math.PI/10)+X(Math.PI))/2}" y="${Hd-m.b-8}" text-anchor="middle" font-size="13" fill="currentColor">Intermediate</text>`;
  o+=`<text x="${(X(Math.PI)+X(30))/2}" y="${Hd-m.b-8}" text-anchor="middle" font-size="13" fill="currentColor">Deep</text>`;
@@ -309,8 +311,8 @@ function chart(){
  for(const v of (nar?[0.1,1,10]:[0.03,0.1,0.3,1,3,10,30]))o+=`<text x="${X(v)}" y="${Hd-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`;
  o+=`<text x="${(m.l+Wd-m.r)/2}" y="${Hd-6}" text-anchor="middle" font-size="13" fill="currentColor">kh (log scale)</text>`;
  let p1='',p2='';for(let i=0;i<=200;i++){const kh=Math.pow(10,x0+(x1-x0)*i/200);const c=Math.sqrt(Math.tanh(kh)),n=0.5*(1+2*kh/Math.sinh(2*kh));p1+=(i?'L':'M')+X(kh).toFixed(1)+','+Y(c).toFixed(1);p2+=(i?'L':'M')+X(kh).toFixed(1)+','+Y(n).toFixed(1)}
- o+=`<path d="${p1}" fill="none" stroke="#0E7C86" stroke-width="3"/><path d="${p2}" fill="none" stroke="#C2410C" stroke-width="2" stroke-dasharray="6 4"/>`;
- const lx=X(nar?6:8);o+=`<text x="${lx}" y="${Y(1)+20}" font-size="13" fill="#0E7C86" font-weight="700">c / c<tspan font-size="10" dy="3">deep</tspan></text><text x="${lx}" y="${Y(0.5)+20}" font-size="13" fill="#C2410C" font-weight="700">c<tspan font-size="10" dy="3">g</tspan><tspan dy="-3"> / c</tspan></text>`;
+ o+=`<path d="${p1}" fill="none" stroke="#0000FF" stroke-width="3"/><path d="${p2}" fill="none" stroke="#FF1493" stroke-width="2" stroke-dasharray="6 4"/>`;
+ const lx=X(nar?6:8);o+=`<text x="${lx}" y="${Y(1)+20}" font-size="13" fill="#0000FF" font-weight="700">c / c<tspan font-size="10" dy="3">deep</tspan></text><text x="${lx}" y="${Y(0.5)+20}" font-size="13" fill="#FF1493" font-weight="700">c<tspan font-size="10" dy="3">g</tspan><tspan dy="-3"> / c</tspan></text>`;
  const kh=Math.min(Math.max(W.kh,0.03),30);o+=`<line x1="${X(kh)}" x2="${X(kh)}" y1="${m.t+22}" y2="${Hd-m.b}" stroke="#FFD400" stroke-width="2"/><circle cx="${X(kh)}" cy="${Y(Math.sqrt(Math.tanh(W.kh)))}" r="7" fill="#FFD400" stroke="#0D2228" stroke-width="2"/>`;
  s.innerHTML=o}
 function setH(v){st.Hw=Math.min(Math.max(v,HW[0]),HW[1]);$('wS').value=Math.round(1000*Math.log(st.Hw/HW[0])/Math.log(HW[1]/HW[0]));readout(wave(st.h,st.T));if(typeof eqPlots==='function')eqPlots()}
@@ -424,10 +426,10 @@ function shGraph(){const s=$('shg'),Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)re
  for(const v of [0,0.5,1,1.5,2])o+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===1?.35:.12}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor">${v}</text>`;
  const ib=Math.round(SH.xb/SH.X*SH.N);
  const path=f=>SH.xs.map((xx,i)=>i>ib?'':(i?'L':'M')+X(xx).toFixed(1)+','+Y(f(i)).toFixed(1)).join('');
- o+=`<path d="${path(i=>SH.ksh[i])}" fill="none" stroke="#C2410C" stroke-width="3"/><path d="${path(i=>SH.k0/SH.ks[i])}" fill="none" stroke="#0E7C86" stroke-width="2.5"/>`;
+ o+=`<path d="${path(i=>SH.ksh[i])}" fill="none" stroke="#FF1493" stroke-width="3"/><path d="${path(i=>SH.k0/SH.ks[i])}" fill="none" stroke="#0000FF" stroke-width="2.5"/>`;
  if(SH.xb<SH.X)o+=`<line x1="${X(SH.xb)}" x2="${X(SH.xb)}" y1="${m.t}" y2="${Hd-m.b}" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>`;
  o+=`<text x="${X(SH.X*0.03)}" y="${Y(1)-8}" font-size="13" fill="currentColor">deep-water value = 1</text>`;
- const ix=Math.round(ib*0.86);o+=`<text x="${X(SH.xs[ix])-6}" y="${Y(SH.ksh[ix])-10}" text-anchor="end" font-size="13" font-weight="700" fill="#C2410C">height H/H₀</text><text x="${X(SH.xs[ix])-6}" y="${Y(SH.k0/SH.ks[ix])+18}" text-anchor="end" font-size="13" font-weight="700" fill="#0E7C86">wavelength L/L₀ (= c/c₀)</text>`;
+ const ix=Math.round(ib*0.86);o+=`<text x="${X(SH.xs[ix])-6}" y="${Y(SH.ksh[ix])-10}" text-anchor="end" font-size="13" font-weight="700" fill="#FF1493">height H/H₀</text><text x="${X(SH.xs[ix])-6}" y="${Y(SH.k0/SH.ks[ix])+18}" text-anchor="end" font-size="13" font-weight="700" fill="#0000FF">wavelength L/L₀ (= c/c₀)</text>`;
  o+=`<text x="${(m.l+Wd-m.r)/2}" y="${Hd-8}" text-anchor="middle" font-size="12" fill="currentColor">distance up the slope (water depth falls from 0.62 L₀ to 0.006 L₀)</text>`;
  s.innerHTML=o}
 const ro2=new ResizeObserver(()=>shGraph());ro2.observe($('shg'));
@@ -448,7 +450,7 @@ function plot(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;con
 function drawEll(sv){const Wt=sv.clientWidth,Ht=sv.clientHeight;if(!Wt)return;const ox=Wt*0.55,oy=Ht*0.42,Wd=Wt*0.42,Hd=Ht*0.4;const W0=wave(st.h,st.T),kh=W0.kh,q=Math.exp(-2*kh);
  const rA=f=>(Math.exp(-kh*f)+Math.exp(-kh*(2-f)))/(1-q),rB=f=>(Math.exp(-kh*f)-Math.exp(-kh*(2-f)))/(1-q);
  const dfr=Math.min(1,W0.L/4/W0.h),A0=rA(0),sc=Math.min((Wd/2-26)/A0,(Hd/2-6)/rB(0)),cx=ox+Wd/2,cy=oy+Hd/2,fc=Math.sqrt(Math.max(0,A0*A0-rB(0)**2));
- const cols=['#0E7C86','#2A9D8F','#7C3AED','#C2410C','#9A3412'];let g=`<rect x="${ox}" y="${oy-14}" width="${Wd}" height="${Hd+18}" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".15"/><text x="${ox+6}" y="${oy-2}" font-size="10" fill="currentColor">${dfr<1?'orbits to L/4, shared foci':'orbits, same centre, shared foci'}</text>`;
+ const cols=['#0000FF','#2A9D8F','#7C3AED','#FF1493','#9A3412'];let g=`<rect x="${ox}" y="${oy-14}" width="${Wd}" height="${Hd+18}" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".15"/><text x="${ox+6}" y="${oy-2}" font-size="10" fill="currentColor">${dfr<1?'orbits to L/4, shared foci':'orbits, same centre, shared foci'}</text>`;
  [0,0.25,0.5,0.75,1].forEach((f0,i)=>{const f=f0*dfr,a=rA(f)*sc,b=Math.max(rB(f)*sc,0.8);g+=`<ellipse cx="${cx}" cy="${cy}" rx="${a.toFixed(1)}" ry="${b.toFixed(1)}" fill="none" stroke="${cols[i]}" stroke-width="${i===4?3:2}"/>`;
   });
  g+=`<circle cx="${cx-fc*sc}" cy="${cy}" r="4.5" fill="#FFD400" stroke="#0D2228"/><circle cx="${cx+fc*sc}" cy="${cy}" r="4.5" fill="#FFD400" stroke="#0D2228"/>`;
@@ -461,17 +463,17 @@ function eqPlots(){const W0=wave(st.h,st.T),k=W0.k,h=W0.h,kh=W0.kh,w=W0.w;
  for(const sv of document.querySelectorAll('svg.mini')){const pk=sv.dataset.p;
   if(pk==='disp'){const Ls=[...Array(80)].map((_,i)=>W0.L*Math.pow(10,-1.2+2.4*i/79));const fd=L=>Math.sqrt(g*TAU/L*Math.tanh(TAU/L*h))/TAU;
    plot(sv,{xlog:true,x0:Ls[0],x1:Ls[79],y0:0,y1:Math.max(...Ls.map(fd))*1.05,xt:[Ls[0],W0.L,Ls[79]],xf:fmtL,yt:[0,1/st.T],yf:v=>v?(v).toPrecision(2):'0',xl:'wavelength L (log)',yl:'f (Hz)',
-    lines:[{pts:Ls.map(L=>[L,fd(L)]),c:'#0E7C86',lab:'at h = '+fmtL(h),lx:Ls[2],ly:fd(Ls[2])*0.6},{pts:Ls.map(L=>[L,Math.sqrt(g/L/TAU)]),c:'#C2410C',d:1,lab:'deep',lx:Ls[3],ly:Math.min(Math.sqrt(g/Ls[3]/TAU),fd(Ls[0])*1.0)},{pts:Ls.map(L=>[L,Math.sqrt(g*h)/L]),c:'#7C3AED',d:1,lab:'shallow, √(gh)/L',lx:Ls[60],ly:Math.sqrt(g*h)/Ls[60]+fd(Ls[0])*0.12}],dots:[[W0.L,1/st.T]]})}
+    lines:[{pts:Ls.map(L=>[L,fd(L)]),c:'#0000FF',lab:'at h = '+fmtL(h),lx:Ls[2],ly:fd(Ls[2])*0.6},{pts:Ls.map(L=>[L,Math.sqrt(g/L/TAU)]),c:'#FF1493',d:1,lab:'deep',lx:Ls[3],ly:Math.min(Math.sqrt(g/Ls[3]/TAU),fd(Ls[0])*1.0)},{pts:Ls.map(L=>[L,Math.sqrt(g*h)/L]),c:'#7C3AED',d:1,lab:'shallow, √(gh)/L',lx:Ls[60],ly:Math.sqrt(g*h)/Ls[60]+fd(Ls[0])*0.12}],dots:[[W0.L,1/st.T]]})}
   else if(pk==='phi'||pk==='prs'){const f=pk==='phi'?rC:rC;plot(sv,{x0:0,x1:1.05,y0:-1,y1:0,xt:[0,0.5,1],yt:[0,-0.5,-1],yf:v=>v===0?'0':v===-1?'−h':'−h/2',xl:pk==='phi'?'|φ| relative to surface':'p′ / (ρ g a)',yl:'depth z',
-    lines:[{pts:zs.map(z=>[f(z),z]),c:'#0E7C86',lab:'this wave',lx:0.55,ly:-0.85},{pts:zs.map(z=>[Math.exp(k*z*h),z]),c:'#C2410C',d:1,lab:'deep e^(kz)',lx:0.05,ly:-0.12}].concat(pk==='prs'?[{pts:[[0,-st.zf],[1.05,-st.zf]],c:'#FFB000',w:1.5,d:1}]:[]),dots:pk==='prs'?[[f(-st.zf),-st.zf]]:[]})}
+    lines:[{pts:zs.map(z=>[f(z),z]),c:'#0000FF',lab:'this wave',lx:0.55,ly:-0.85},{pts:zs.map(z=>[Math.exp(k*z*h),z]),c:'#FF1493',d:1,lab:'deep e^(kz)',lx:0.05,ly:-0.12}].concat(pk==='prs'?[{pts:[[0,-st.zf],[1.05,-st.zf]],c:'#FFB000',w:1.5,d:1}]:[]),dots:pk==='prs'?[[f(-st.zf),-st.zf]]:[]})}
   else if(pk==='orb'){const s0=rA(0),th2=Math.pow(Math.tanh(kh),2),xm=1+th2+0.08;plot(sv,{x0:0,x1:xm,y0:-1,y1:0,xt:[0,0.5,1,1.5,2].filter(v=>v<=xm),yt:[0,-0.5,-1],yf:v=>v===0?'0':v===-1?'−h':'−h/2',xl:'relative to surface A (A, B) or A² (A²±B²)',yl:'depth z',
-    lines:[{pts:zs.map(z=>[rA(z)/s0,z]),c:'#0E7C86'},{pts:zs.map(z=>[rB(z)/s0,z]),c:'#C2410C'},{pts:zs.map(z=>[(rA(z)**2+rB(z)**2)/s0/s0,z]),c:'#7C3AED',d:1},{pts:zs.map(z=>[(rA(z)**2-rB(z)**2)/s0/s0,z]),c:'currentColor',w:2.6},{pts:[[0,-st.zf],[xm,-st.zf]],c:'#FFB000',w:1.5,d:1}],dots:[[rA(-st.zf)/s0,-st.zf],[rB(-st.zf)/s0,-st.zf]]});drawEll(sv)}
+    lines:[{pts:zs.map(z=>[rA(z)/s0,z]),c:'#0000FF'},{pts:zs.map(z=>[rB(z)/s0,z]),c:'#FF1493'},{pts:zs.map(z=>[(rA(z)**2+rB(z)**2)/s0/s0,z]),c:'#7C3AED',d:1},{pts:zs.map(z=>[(rA(z)**2-rB(z)**2)/s0/s0,z]),c:'currentColor',w:2.6},{pts:[[0,-st.zf],[xm,-st.zf]],c:'#FFB000',w:1.5,d:1}],dots:[[rA(-st.zf)/s0,-st.zf],[rB(-st.zf)/s0,-st.zf]]});drawEll(sv)}
   else if(pk==='spd'){const Ts=[...Array(80)].map((_,i)=>st.T*Math.pow(10,-1+2*i/79));const cc=Tt=>{const V=wave(h,Tt);return [V.c,V.cg]};const vals=Ts.map(cc),ymax=Math.max(...vals.map(v=>v[0]))*1.08;
    plot(sv,{xlog:true,x0:Ts[0],x1:Ts[79],y0:0,y1:ymax,xt:[Ts[0],st.T,Ts[79]],xf:v=>fmt(v,'s'),yt:[0,Math.sqrt(g*h)],yf:v=>v?'√(gh)':'0',xl:'period T (log), at h = '+fmtL(h),yl:'speed (m/s)',
-    lines:[{pts:Ts.map((t,i)=>[t,vals[i][0]]),c:'#0E7C86',lab:'c',lx:Ts[8],ly:vals[8][0]+ymax*0.05},{pts:Ts.map((t,i)=>[t,vals[i][1]]),c:'#C2410C',d:1,lab:'c_g',lx:Ts[56],ly:vals[56][1]-ymax*0.12}],dots:[[st.T,W0.c]]})}
+    lines:[{pts:Ts.map((t,i)=>[t,vals[i][0]]),c:'#0000FF',lab:'c',lx:Ts[8],ly:vals[8][0]+ymax*0.05},{pts:Ts.map((t,i)=>[t,vals[i][1]]),c:'#FF1493',d:1,lab:'c_g',lx:Ts[56],ly:vals[56][1]-ymax*0.12}],dots:[[st.T,W0.c]]})}
   else if(pk==='sens'){const hs=[...Array(80)].map((_,i)=>h*Math.pow(10,-1.5+3*i/79));const sv2=hh=>{const V=wave(hh,st.T);return 2*V.k/Math.sinh(2*V.kh)};const vv=hs.map(sv2),ym=Math.max(...vv)*1.08;
    plot(sv,{xlog:true,x0:hs[0],x1:hs[79],y0:0,y1:ym,xt:[hs[0],h,hs[79]],xf:fmtL,yt:[0,ym/2,ym/1.08],yf:v=>v>=10?String(Math.round(v)):v?v.toPrecision(2):'0',xl:'depth h (log), at T = '+fmt(st.T,'s'),yl:'d ln ω²/dh (1/m)',
-    lines:[{pts:hs.map((hh,i)=>[hh,vv[i]]),c:'#0E7C86'},{pts:hs.map(hh=>[hh,1/hh]),c:'#7C3AED',d:1,lab:'1/h (shallow limit)',lx:hs[4],ly:Math.min(ym*0.9,1/hs[4])}],dots:[[h,sv2(h)]]})}}}
+    lines:[{pts:hs.map((hh,i)=>[hh,vv[i]]),c:'#0000FF'},{pts:hs.map(hh=>[hh,1/hh]),c:'#7C3AED',d:1,lab:'1/h (shallow limit)',lx:hs[4],ly:Math.min(ym*0.9,1/hs[4])}],dots:[[h,sv2(h)]]})}}}
 const ro3=new ResizeObserver(()=>eqPlots());document.querySelectorAll('svg.mini').forEach(e=>ro3.observe(e));
 
 /* plan and side views of the flume (first 12 m): primary at f plus n = 2 cross-wave at f/2 decaying along x */
@@ -522,11 +524,11 @@ function tsPlots(){const W0=wave(st.h,st.T),T=st.T,kh=W0.kh,ch=kh>700?Infinity:M
  const tn=((st.ph/TAU)%3+3)%3*T,ts=[...Array(181)].map((_,i)=>3*T*i/180),cs=t=>Math.cos(TAU*t/T),sn=t=>Math.sin(TAU*t/T),tf=v=>fmt(v,'s');
  const xt=[0,T,2*T,3*T],base={x0:0,x1:3*T,xt,xf:tf,xl:'time t at x = 0 (three periods)',cursor:tn};
  for(const sv of document.querySelectorAll('svg.ts')){const k=sv.dataset.t;
-  if(k==='disp')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v===1?'a':v===-1?'−a':'0',yl:'η(t)',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0E7C86',lab:'surface η = a cos ωt',lx:0.05*T,ly:1.08}],dots:[[tn,cs(tn)]]});
-  else if(k==='phi')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v?(v>0?'1':'−1'):'0',yl:'φ(t) / φ_surface',lines:[{pts:ts.map(t=>[t,-sn(t)]),c:'#0E7C86',lab:'surface',lx:0.05*T,ly:1.08},{pts:ts.map(t=>[t,-sn(t)/ch]),c:'#C2410C',d:1,lab:'bed (× 1/cosh kh = '+(1/ch).toFixed(2)+')',lx:1.05*T,ly:-1.12}],dots:[[tn,-sn(tn)]]});
-  else if(k==='orb'){const ub=1/sh/cth;plot(sv,{...base,y0:-1.25,y1:1.25,yt:[-1,0,1],yf:v=>v?(v>0?'1':'−1'):'0',yl:'velocity / surface u',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0E7C86',lab:'u surface',lx:0.05*T,ly:1.12},{pts:ts.map(t=>[t,sn(t)/cth]),c:'#C2410C',lab:'w surface',lx:1.1*T,ly:1.12},{pts:ts.map(t=>[t,cs(t)*ub]),c:'#7C3AED',d:1,lab:'u at bed (w = 0)',lx:2.05*T,ly:-1.15},{pts:ts.map(t=>[t,cs(t)*ra]),c:'#D97706',w:2.6,lab:'u at '+zl,lx:0.05*T,ly:-1.15},{pts:ts.map(t=>[t,sn(t)*rbz]),c:'#D97706',d:1}],dots:[[tn,cs(tn)],[tn,cs(tn)*ra]]})}
-  else if(k==='prs')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v?(v>0?'ρga':'−ρga'):'0',yl:'p′(t)',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0E7C86',lab:'near surface',lx:0.05*T,ly:1.08},{pts:ts.map(t=>[t,cs(t)/ch]),c:'#C2410C',d:1,lab:'at bed (× '+(1/ch).toFixed(2)+')',lx:1.05*T,ly:-1.12},{pts:ts.map(t=>[t,cs(t)*rcz]),c:'#D97706',w:2.6,lab:'at '+zl+' (× '+rcz.toFixed(2)+')',lx:2.0*T,ly:1.08,la:'middle'}],dots:[[tn,cs(tn)],[tn,cs(tn)*rcz]]});
-  else if(k==='spd'){const xs=ts.map(t=>[t,W0.c*t]),xg=ts.map(t=>[t,W0.cg*t]),ym=W0.c*3*T;plot(sv,{...base,xl:'time t',y0:0,y1:ym*1.05,yt:[0,W0.L,2*W0.L,3*W0.L],yf:v=>v?(v/W0.L).toFixed(0)+' L':'0',yl:'distance travelled',lines:[{pts:xs,c:'#0E7C86',lab:'a crest, at c',lx:1.6*T,ly:W0.c*1.2*T},{pts:xg,c:'#C2410C',d:1,lab:'energy, at c_g',lx:1.9*T,ly:W0.cg*1.4*T}],dots:[[tn,W0.c*tn],[tn,W0.cg*tn]]})}}}
+  if(k==='disp')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v===1?'a':v===-1?'−a':'0',yl:'η(t)',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0000FF',lab:'surface η = a cos ωt',lx:0.05*T,ly:1.08}],dots:[[tn,cs(tn)]]});
+  else if(k==='phi')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v?(v>0?'1':'−1'):'0',yl:'φ(t) / φ_surface',lines:[{pts:ts.map(t=>[t,-sn(t)]),c:'#0000FF',lab:'surface',lx:0.05*T,ly:1.08},{pts:ts.map(t=>[t,-sn(t)/ch]),c:'#FF1493',d:1,lab:'bed (× 1/cosh kh = '+(1/ch).toFixed(2)+')',lx:1.05*T,ly:-1.12}],dots:[[tn,-sn(tn)]]});
+  else if(k==='orb'){const ub=1/sh/cth;plot(sv,{...base,y0:-1.25,y1:1.25,yt:[-1,0,1],yf:v=>v?(v>0?'1':'−1'):'0',yl:'velocity / surface u',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0000FF',lab:'u surface',lx:0.05*T,ly:1.12},{pts:ts.map(t=>[t,sn(t)/cth]),c:'#FF1493',lab:'w surface',lx:1.1*T,ly:1.12},{pts:ts.map(t=>[t,cs(t)*ub]),c:'#7C3AED',d:1,lab:'u at bed (w = 0)',lx:2.05*T,ly:-1.15},{pts:ts.map(t=>[t,cs(t)*ra]),c:'#D97706',w:2.6,lab:'u at '+zl,lx:0.05*T,ly:-1.15},{pts:ts.map(t=>[t,sn(t)*rbz]),c:'#D97706',d:1}],dots:[[tn,cs(tn)],[tn,cs(tn)*ra]]})}
+  else if(k==='prs')plot(sv,{...base,y0:-1.2,y1:1.2,yt:[-1,0,1],yf:v=>v?(v>0?'ρga':'−ρga'):'0',yl:'p′(t)',lines:[{pts:ts.map(t=>[t,cs(t)]),c:'#0000FF',lab:'near surface',lx:0.05*T,ly:1.08},{pts:ts.map(t=>[t,cs(t)/ch]),c:'#FF1493',d:1,lab:'at bed (× '+(1/ch).toFixed(2)+')',lx:1.05*T,ly:-1.12},{pts:ts.map(t=>[t,cs(t)*rcz]),c:'#D97706',w:2.6,lab:'at '+zl+' (× '+rcz.toFixed(2)+')',lx:2.0*T,ly:1.08,la:'middle'}],dots:[[tn,cs(tn)],[tn,cs(tn)*rcz]]});
+  else if(k==='spd'){const xs=ts.map(t=>[t,W0.c*t]),xg=ts.map(t=>[t,W0.cg*t]),ym=W0.c*3*T;plot(sv,{...base,xl:'time t',y0:0,y1:ym*1.05,yt:[0,W0.L,2*W0.L,3*W0.L],yf:v=>v?(v/W0.L).toFixed(0)+' L':'0',yl:'distance travelled',lines:[{pts:xs,c:'#0000FF',lab:'a crest, at c',lx:1.6*T,ly:W0.c*1.2*T},{pts:xg,c:'#FF1493',d:1,lab:'energy, at c_g',lx:1.9*T,ly:W0.cg*1.4*T}],dots:[[tn,W0.c*tn],[tn,W0.cg*tn]]})}}}
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now(),frameN=0;
 function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(!red)st.ph+=TAU*st.sp/10*dt;
@@ -545,35 +547,36 @@ function calc(o){/* o: h,T,H,zd,D,Cd,Cm,rho */
  const cA=z=>(Math.exp(k*z)+Math.exp(-k*(z+2*h)))/(1-q),sB=z=>(Math.exp(k*z)-Math.exp(-k*(z+2*h)))/(1-q),cP=z=>(Math.exp(k*z)+Math.exp(-k*(z+2*h)))/(1+q);
  const U=z=>a*w*cA(z),Wv=z=>a*w*sB(z);
  const Hb=Math.min(0.142*W.L*Math.tanh(kh),0.78*h),E=rho*g*o.H*o.H/8;
- const FDm=z=>0.5*rho*o.Cd*o.D*U(z)**2,FIm=z=>rho*o.Cm*Math.PI*o.D*o.D/4*w*U(z);
+ const FDm=z=>0.5*rho*o.Cd*o.D*U(z)**2,FIm=z=>rho*o.Cm*(o.shape==='box'?o.D*o.Lb:Math.PI*o.D*o.D/4)*w*U(z);
  const maxPh=(fd,fi)=>{let m=0;for(let i=0;i<96;i++){const t=TAU*i/96,c=Math.cos(t),v=Math.abs(fd*c*Math.abs(c)+fi*Math.sin(t));if(v>m)m=v}return m};
  let FDt=0,FIt=0;const NZ=60,dz=h/NZ;const fdz=[],fiz=[];for(let i=0;i<NZ;i++){const z=-(i+0.5)*dz;fdz.push(FDm(z)*dz);fiz.push(FIm(z)*dz)}
  let Ft=0,Mt=0;for(let j=0;j<96;j++){const t=TAU*j/96,c=Math.cos(t),sn=Math.sin(t);let F=0,M=0;for(let i=0;i<NZ;i++){const f=fdz[i]*c*Math.abs(c)+fiz[i]*sn;F+=f;M+=f*(h-(i+0.5)*dz)}if(Math.abs(F)>Ft)Ft=Math.abs(F);if(Math.abs(M)>Mt)Mt=Math.abs(M)}
  return {L:W.L,k,kh,hL:h/W.L,c:W.c,cg:W.cg,n:W.cg/W.c,f:1/o.T,stp:o.H/W.L,Hh:o.H/h,Hb,HHb:o.H/Hb,Ur:o.H*W.L*W.L/h**3,E,EL:E*W.L,P:E*W.cg,
   A:a*cA(zz),B:a*sB(zz),u:U(zz),wv:Wv(zz),ax:w*U(zz),p:rho*g*a*cP(zz),ub:U(-h),Ab:a*cA(-h),KC:U(zz)*o.T/o.D,Re:U(zz)*o.D/1.0e-6,
   FD:FDm(zz),FI:FIm(zz),FM:maxPh(FDm(zz),FIm(zz)),FT:Ft,MT:Mt,DI:FDm(zz)/Math.max(1e-30,FIm(zz))}}
-const XV={h:{l:'water depth h',u:'m',d:[0.1,10],lg:true},T:{l:'wave period T',u:'s',d:[0.5,15],lg:false},f:{l:'frequency f',u:'Hz',d:[0.1,2],lg:false},H:{l:'wave height H',u:'m',d:[0.01,3],lg:false},zd:{l:'depth below still water −z',u:'m',d:[0,1],lg:false},D:{l:'cylinder diameter D',u:'m',d:[0.05,3],lg:true}};
+const XV={h:{l:'water depth h',u:'m',d:[0.1,10],lg:true},T:{l:'wave period T',u:'s',d:[0.5,15],lg:false},f:{l:'frequency f',u:'Hz',d:[0.1,2],lg:false},H:{l:'wave height H',u:'m',d:[0.01,3],lg:false},zd:{l:'depth below still water −z',u:'m',d:[0,1],lg:false},D:{l:'diameter D or box width B',u:'m',d:[0.05,3],lg:true},Lb:{l:'box length along the waves L_b',u:'m',d:[0.05,3],lg:true}};
 const YV=[['L','wavelength L','m'],['k','wavenumber k','1/m'],['kh','kh','–'],['hL','h/L','–'],['c','phase speed c','m/s'],['cg','group speed c_g','m/s'],['n','c_g / c','–'],
  ['stp','steepness H/L','–'],['Hh','H/h','–'],['Hb','breaking height H_max','m'],['HHb','H / H_max','–'],['Ur','Ursell number HL²/h³','–'],
  ['E','energy density ρgH²/8','J/m²'],['EL','energy per wave per m of crest','J/m'],['P','power per m of crest E·c_g','W/m'],
  ['A','orbit semi-axis A at z','m'],['B','orbit semi-axis B at z','m'],['u','max horizontal velocity u at z','m/s'],['wv','max vertical velocity w at z','m/s'],['ax','max horizontal acceleration at z','m/s²'],['p','dynamic pressure amplitude p′ at z','Pa'],
  ['ub','max velocity at the bed','m/s'],['Ab','orbit A at the bed','m'],
- ['FD','drag force per m at z (½ρC_D D u²)','N/m'],['FI','inertia force per m at z (ρC_M πD²/4 · a)','N/m'],['FM','Morison force per m at z (max over phase)','N/m'],['DI','drag / inertia ratio at z','–'],
- ['FT','total force on the cylinder, bed to still water','N'],['MT','overturning moment about the bed','N·m'],['KC','Keulegan–Carpenter number u T/D','–'],['Re','Reynolds number u D/ν','–']];
-const YM=Object.fromEntries(YV.map(r=>[r[0],r]));
+ ['FD','drag force per m at z (½ρC_D D u²; box: B)','N/m'],['FI','inertia force per m at z (ρC_M A a; A = πD²/4 or B·L_b)','N/m'],['FM','Morison force per m at z (max over phase)','N/m'],['DI','drag / inertia ratio at z','–'],
+ ['FT','total force on the structure, bed to still water','N'],['MT','overturning moment about the bed','N·m'],['KC','Keulegan–Carpenter number KC = Uₘ·T / D','–'],['Re','Reynolds number u D/ν','–']];
+const YM=Object.fromEntries(YV.map(r=>[r[0],r]));const DEF={"L": "Wavelength: horizontal distance between successive crests, from ω² = gk tanh kh.", "k": "Wavenumber k = 2π/L: radians of phase per metre.", "kh": "Relative depth: depth times wavenumber. kh > π is deep water, kh < π/10 shallow.", "hL": "Depth over wavelength. Deep above 1/2, shallow below 1/20.", "c": "Phase speed c = L/T: the speed of an individual crest.", "cg": "Group speed: the speed at which wave energy (and a wave group) travels.", "n": "Ratio c_g/c: 1/2 in deep water, 1 in shallow water.", "stp": "Wave steepness H/L. Linear theory is good below about 0.01; waves break near 0.142 in deep water.", "Hh": "Wave height over water depth. Depth-limited breaking at about 0.78.", "Hb": "Largest height before breaking: Miche limit 0.142 L tanh kh, capped at 0.78 h.", "HHb": "Wave height as a fraction of the breaking height. Above 1 the wave has broken.", "Ur": "Ursell number HL²/h³: ratio of nonlinearity to dispersion. Above about 26, linear and Stokes theory fail; use cnoidal theory.", "E": "Mean wave energy per square metre of sea surface, ρgH²/8 (half kinetic, half potential).", "EL": "Energy contained in one wavelength per metre of crest length, E·L.", "P": "Energy flux (wave power) per metre of crest, E·c_g.", "A": "Horizontal semi-axis of the particle orbit at depth z.", "B": "Vertical semi-axis of the particle orbit at depth z (zero at the bed).", "u": "Amplitude of the horizontal orbital velocity at depth z, aω cosh k(z+h)/sinh kh.", "wv": "Amplitude of the vertical orbital velocity at depth z, aω sinh k(z+h)/sinh kh.", "ax": "Amplitude of the horizontal fluid acceleration at depth z, ω u.", "p": "Amplitude of the dynamic (wave-induced) pressure at depth z, ρga cosh k(z+h)/cosh kh, on top of hydrostatic.", "ub": "Amplitude of the horizontal velocity just above the bed, aω/sinh kh.", "Ab": "Horizontal orbit excursion at the bed, a/sinh kh.", "FD": "Morison drag term per metre of height: ½ρC_D D u|u|, from flow separation; grows with u².", "FI": "Morison inertia term per metre: ρC_M A du/dt, from accelerating the fluid (Froude–Krylov plus added mass).", "FM": "Largest total Morison force per metre over a wave cycle; drag and inertia peak a quarter period apart.", "DI": "Drag-to-inertia ratio of the force amplitudes. Below about 0.2 inertia dominates, above 5 drag dominates.", "FT": "Peak total horizontal force on the structure, integrating Morison from the bed to still water level.", "MT": "Peak overturning moment about the bed from the same force distribution.", "KC": "Keulegan–Carpenter number KC = Uₘ·T / D = 2πA / D. Uₘ is the amplitude of the horizontal orbital velocity at depth z, T the wave period, D the diameter (box: width B), A the orbit semi-axis. It compares how far a particle travels with the size of the body: KC < 5 inertia dominated, > 25 drag dominated; it also sets C_D and C_M.", "Re": "Reynolds number u D/ν (ν = 1e-6 m²/s): sets the wake regime and influences C_D.", "h": "Still water depth.", "T": "Wave period: time between successive crests at a point.", "f": "Wave frequency, 1/T.", "H": "Wave height, crest to trough (= 2a).", "zd": "Depth of the point below still water level.", "D": "Cylinder diameter, or box width facing the waves.", "Lb": "Box length in the direction the waves travel."};
 const $$=id=>document.getElementById(id);
-$$('pxX').innerHTML=Object.entries(XV).map(([k,v])=>`<option value="${k}">${v.l} (${v.u})</option>`).join('');
-const yo=YV.map(r=>`<option value="${r[0]}">${r[1]}${r[2]==='–'?'':' ('+r[2]+')'}</option>`).join('');
+$$('pxX').innerHTML=Object.entries(XV).map(([k,v])=>`<option value="${k}" title="${DEF[k]||''}">${v.l} (${v.u})</option>`).join('');
+const yo=YV.map(r=>`<option value="${r[0]}" title="${DEF[r[0]]||''}">${r[1]}${r[2]==='–'?'':' ('+r[2]+')'}</option>`).join('');
 $$('pxY1').innerHTML=yo;$$('pxY2').innerHTML='<option value="">none</option>'+yo;
 $$('pxX').value='T';$$('pxY1').value='FM';$$('pxY2').value='KC';
-function fixed(){return {h:+$$('pv_h').value,T:+$$('pv_T').value,H:+$$('pv_H').value,zd:+$$('pv_z').value,D:+$$('pv_D').value,Cd:+$$('pv_Cd').value,Cm:+$$('pv_Cm').value,rho:+$$('pv_r').value}}
+function fixed(){return {shape:$$('pv_shape').value,Lb:+$$('pv_Lb').value,h:+$$('pv_h').value,T:+$$('pv_T').value,H:+$$('pv_H').value,zd:+$$('pv_z').value,D:+$$('pv_D').value,Cd:+$$('pv_Cd').value,Cm:+$$('pv_Cm').value,rho:+$$('pv_r').value}}
 function pull(){$$('pv_h').value=+st.h.toPrecision(4);$$('pv_T').value=+st.T.toPrecision(4);$$('pv_H').value=+st.Hw.toPrecision(3);$$('pv_z').value=+(st.zf*st.h).toPrecision(3)}
 function setRange(){const v=XV[$$('pxX').value];let [a,b]=v.d;const F=fixed();if($$('pxX').value==='zd'){a=0;b=F.h}$$('pxX0').value=a;$$('pxX1').value=b;$$('pxLX').checked=v.lg}
 const nf=v=>{const a=Math.abs(v);if(!isFinite(v))return '–';if(a===0)return '0';if(a>=1e5||a<1e-3)return v.toExponential(2).replace('e+','e');return a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toPrecision(3)};
 function ticks(a,b,lg){if(lg){const out=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const m of [1,2,5]){const v=m*10**e;if(v>=a*0.999&&v<=b*1.001)out.push(v)}return out.length>=2?out:[a,b]}
  const sp=(b-a)/5,p=10**Math.floor(Math.log10(sp)),st2=[1,2,5,10].map(m=>m*p).find(s=>s>=sp)||sp,out=[];for(let v=Math.ceil(a/st2)*st2;v<=b+1e-9*st2;v+=st2)out.push(Math.abs(v)<1e-12?0:v);return out}
-let cache=null;
+let cache=null,pins=[];
 function draw(){const sv=$$('pxSvg'),Wd=sv.clientWidth,Ht=sv.clientHeight;if(!Wd)return;
+ $$('pxDx').textContent=DEF[$$('pxX').value]||'';$$('pxD1').textContent=DEF[$$('pxY1').value]||'';$$('pxD2').textContent=$$('pxY2').value?DEF[$$('pxY2').value]||'':'';
  const xk=$$('pxX').value,y1=$$('pxY1').value,y2=$$('pxY2').value,lx=$$('pxLX').checked,ly=$$('pxLY').checked,F=fixed();
  let x0=+$$('pxX0').value,x1=+$$('pxX1').value;if(!(x1>x0)){const t=x0;x0=x1;x1=t}if(lx&&x0<=0)x0=x1/1000;if(xk==='zd')x1=Math.min(x1,F.h);
  const N=160,xs=[...Array(N+1)].map((_,i)=>lx?x0*Math.pow(x1/x0,i/N):x0+(x1-x0)*i/N);
@@ -583,35 +586,48 @@ function draw(){const sv=$$('pxSvg'),Wd=sv.clientWidth,Ht=sv.clientHeight;if(!Wd
  const ax=key=>{let v=R.map(r=>r[key]).filter(v=>isFinite(v)&&(!ly||v>0));if(!v.length)v=[0,1];let lo=Math.min(...v),hi=Math.max(...v);if(isFinite(cur[key])&&cx>=x0&&cx<=x1){lo=Math.min(lo,cur[key]);hi=Math.max(hi,cur[key])}
   if(ly){if(lo<=0)lo=hi/1e3;lo=lo/1.2;hi=hi*1.2}else{if(lo>0&&lo<0.4*hi)lo=0;const pd=(hi-lo)*0.06||Math.abs(hi)*0.1||1;hi+=pd;if(lo!==0)lo-=pd}
   const Y=val=>Ht-m.b-((ly?Math.log10(val):val)-(ly?Math.log10(lo):lo))/((ly?Math.log10(hi):hi)-(ly?Math.log10(lo):lo))*(Ht-m.t-m.b);return {lo,hi,Y}};
- const A1=ax(y1),A2=y2?ax(y2):null,C1='#0E7C86',C2='#C2410C';
+ const A1=ax(y1),A2=y2?ax(y2):null,C1='#0000FF',C2='#FF1493';
  let gS=`<rect x="${m.l}" y="${m.t}" width="${Wd-m.l-m.r}" height="${Ht-m.t-m.b}" fill="none" stroke="currentColor" opacity=".18"/>`;
  for(const t of ticks(x0,x1,lx))gS+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Ht-m.b}" stroke="currentColor" opacity=".07"/><text x="${X(t)}" y="${Ht-m.b+16}" text-anchor="middle" font-size="12" fill="currentColor">${nf(t)}</text>`;
  for(const t of ticks(A1.lo,A1.hi,ly))gS+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${A1.Y(t)}" y2="${A1.Y(t)}" stroke="currentColor" opacity=".07"/><text x="${m.l-6}" y="${A1.Y(t)+4}" text-anchor="end" font-size="12" fill="${C1}">${nf(t)}</text>`;
  if(A2)for(const t of ticks(A2.lo,A2.hi,ly))gS+=`<text x="${Wd-m.r+6}" y="${A2.Y(t)+4}" font-size="12" fill="${C2}">${nf(t)}</text>`;
  const XL=XV[xk],lab=k=>YM[k][1]+(YM[k][2]==='–'?'':' ('+YM[k][2]+')');
- gS+=`<text x="${(m.l+Wd-m.r)/2}" y="${Ht-8}" text-anchor="middle" font-size="13" fill="currentColor">${XL.l} (${XL.u})${lx?', log':''}</text>`;
- gS+=`<text x="16" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C1}" transform="rotate(-90 16 ${(m.t+Ht-m.b)/2})">${lab(y1)}</text>`;
- if(A2)gS+=`<text x="${Wd-12}" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C2}" transform="rotate(90 ${Wd-12} ${(m.t+Ht-m.b)/2})">${lab(y2)}</text>`;
+ gS+=`<text x="${(m.l+Wd-m.r)/2}" y="${Ht-8}" text-anchor="middle" font-size="13" fill="currentColor" class="defn">${XL.l} (${XL.u})${lx?', log':''}<title>${DEF[xk]||''}</title></text>`;
+ gS+=`<text x="16" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C1}" transform="rotate(-90 16 ${(m.t+Ht-m.b)/2})" class="defn">${lab(y1)}<title>${DEF[y1]||''}</title></text>`;
+ if(A2)gS+=`<text x="${Wd-12}" y="${(m.t+Ht-m.b)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="${C2}" transform="rotate(90 ${Wd-12} ${(m.t+Ht-m.b)/2})" class="defn">${lab(y2)}<title>${DEF[y2]||''}</title></text>`;
  const path=(A,key)=>{let d='',pen=false;R.forEach((r,i)=>{const v=r[key];if(!isFinite(v)||(ly&&v<=0)){pen=false;return}const yy=Math.min(Math.max(A.Y(v),m.t-2),Ht-m.b+2);d+=(pen?'L':'M')+X(xs[i]).toFixed(1)+','+yy.toFixed(1);pen=true});return d};
  /* breaking shading where H > H_max */
- let sh='';R.forEach((r,i)=>{if(i&&r.HHb>1&&R[i-1].HHb>1)sh+=`<rect x="${X(xs[i-1])}" y="${m.t}" width="${Math.max(0.5,X(xs[i])-X(xs[i-1]))}" height="${Ht-m.t-m.b}" fill="#E5484D" opacity=".08"/>`});
+ let sh='';R.forEach((r,i)=>{if(i&&r.HHb>1&&R[i-1].HHb>1)sh+=`<rect x="${X(xs[i-1])}" y="${m.t}" width="${Math.max(0.5,X(xs[i])-X(xs[i-1]))}" height="${Ht-m.t-m.b}" fill="#FF1493" opacity=".08"/>`});
  gS=sh+gS+`<path d="${path(A1,y1)}" fill="none" stroke="${C1}" stroke-width="2.6"/>`;if(A2)gS+=`<path d="${path(A2,y2)}" fill="none" stroke="${C2}" stroke-width="2.4" stroke-dasharray="7 5"/>`;
  if(cx>=x0&&cx<=x1){gS+=`<line x1="${X(cx)}" x2="${X(cx)}" y1="${m.t}" y2="${Ht-m.b}" stroke="#FFD400" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   if(isFinite(cur[y1]))gS+=`<circle cx="${X(cx)}" cy="${A1.Y(cur[y1])}" r="6" fill="#FFD400" stroke="#0D2228" stroke-width="1.5"/>`;if(A2&&isFinite(cur[y2]))gS+=`<circle cx="${X(cx)}" cy="${A2.Y(cur[y2])}" r="6" fill="#FFD400" stroke="#0D2228" stroke-width="1.5"/>`}
+ const boxes=[];for(const [pi,px] of pins.entries()){if(px<x0||px>x1)continue;const r=at(px),xx=X(px),v1=r[y1],v2=y2?r[y2]:NaN;
+  const yA=isFinite(v1)&&(!ly||v1>0)?A1.Y(v1):null,yB=A2&&isFinite(v2)&&(!ly||v2>0)?A2.Y(v2):null;
+  const lines=[XV[xk].l.split(' ').slice(-1)[0]+' = '+nf(px)+' '+XV[xk].u,YM[y1][0]+' = '+nf(v1)+(YM[y1][2]==='–'?'':' '+YM[y1][2])].concat(y2?[YM[y2][0]+' = '+nf(v2)+(YM[y2][2]==='–'?'':' '+YM[y2][2])]:[]);
+  const bw=Math.max(...lines.map(t=>t.length))*6.6+30,bh=lines.length*16+8,ay=yA??yB??(m.t+20);let bx=xx+10,by=ay-bh-10;if(bx+bw>Wd-m.r)bx=xx-10-bw;if(by<m.t)by=ay+10;for(let it=0;it<20;it++){const hit=boxes.find(q=>bx<q[0]+q[2]+4&&bx+bw+4>q[0]&&by<q[1]+q[3]+4&&by+bh+4>q[1]);if(!hit)break;by=hit[1]+hit[3]+6;if(by+bh>Ht-m.b){by=m.t+2;bx=hit[0]+hit[2]+6>Wd-m.r-bw?bx:bx}}boxes.push([bx,by,bw,bh,pi]);
+  gS+=`<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${Ht-m.b}" stroke="currentColor" opacity=".25" stroke-dasharray="2 3"/>`;
+  if(yA!=null)gS+=`<circle cx="${xx}" cy="${yA}" r="5" fill="${C1}" stroke="#fff" stroke-width="1.5"/>`;if(yB!=null)gS+=`<circle cx="${xx}" cy="${yB}" r="5" fill="${C2}" stroke="#fff" stroke-width="1.5"/>`;
+  gS+=`<g><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>`+lines.map((t,i)=>`<text x="${bx+7}" y="${by+18+i*16}" font-size="12" font-weight="${i?700:500}" fill="${i===1?C1:i===2?C2:'currentColor'}">${t}</text>`).join('')+`<g class="pxDel"><rect x="${bx+bw-20}" y="${by+3}" width="17" height="17" rx="4" fill="currentColor" opacity=".08"/><text x="${bx+bw-11.5}" y="${by+15.5}" font-size="12" text-anchor="middle" fill="currentColor">✕</text></g></g>`}
  gS+=`<g id="pxCur" style="display:none"><line id="pxCl" y1="${m.t}" y2="${Ht-m.b}" stroke="currentColor" opacity=".5"/><circle id="pxC1" r="4.5" fill="${C1}"/><circle id="pxC2" r="4.5" fill="${C2}"/></g>`;
- sv.innerHTML=gS;cache={xs,R,X,A1,A2,y1,y2,m,Wd,Ht,xk,lx,x0,x1};
+ sv.innerHTML=gS;cache={xs,R,X,A1,A2,y1,y2,m,Wd,Ht,xk,lx,x0,x1,boxes};$$('pxClr').hidden=!pins.length;
  const any=R.some(r=>r.HHb>1);
- $$('pxNote').textContent='Current: '+lab(y1)+' = '+nf(cur[y1])+(y2?'; '+lab(y2)+' = '+nf(cur[y2]):'')+'. KC = '+nf(cur.KC)+', H/H_max = '+nf(cur.HHb)+'.'+(any?' Red band: the wave would already have broken (H above the breaking limit).':'')+(cur.KC<5&&/F/.test(y1+y2)?' KC < 5: inertia dominates, drag is small.':'')}
+ $$('pxNote').textContent='Current: '+lab(y1)+' = '+nf(cur[y1])+(y2?'; '+lab(y2)+' = '+nf(cur[y2]):'')+'. KC = Uₘ·T/D = '+nf(cur.KC)+', H/H_max = '+nf(cur.HHb)+'.'+(any?' Red band: the wave would already have broken (H above the breaking limit).':'')+(cur.KC<5&&/F/.test(y1+y2)?' KC < 5: inertia dominates, drag is small.':'')}
 $$('pxSvg').addEventListener('mousemove',e=>{if(!cache)return;const c=cache,r=$$('pxSvg').getBoundingClientRect(),px=e.clientX-r.left;if(px<c.m.l||px>c.Wd-c.m.r){$$('pxCur').style.display='none';return}
  let bi=0,bd=1e9;c.xs.forEach((x,i)=>{const d=Math.abs(c.X(x)-px);if(d<bd){bd=d;bi=i}});const rr=c.R[bi],xx=c.X(c.xs[bi]);
  $$('pxCur').style.display='';$$('pxCl').setAttribute('x1',xx);$$('pxCl').setAttribute('x2',xx);
  const v1=rr[c.y1];$$('pxC1').setAttribute('cx',xx);$$('pxC1').setAttribute('cy',isFinite(v1)?c.A1.Y(v1):-99);
  if(c.A2){const v2=rr[c.y2];$$('pxC2').setAttribute('cx',xx);$$('pxC2').setAttribute('cy',isFinite(v2)?c.A2.Y(v2):-99)}else $$('pxC2').setAttribute('cy',-99);
  const XL=XV[c.xk];$$('pxHov').textContent=XL.l+' = '+nf(c.xs[bi])+' '+XL.u+'  →  '+YM[c.y1][1]+' = '+nf(v1)+' '+(YM[c.y1][2]==='–'?'':YM[c.y1][2])+(c.A2?'  ·  '+YM[c.y2][1]+' = '+nf(rr[c.y2])+' '+(YM[c.y2][2]==='–'?'':YM[c.y2][2]):'')+'  ·  L = '+nf(rr.L)+' m, kh = '+nf(rr.kh)});
+const nearX=e=>{const c=cache;if(!c)return null;const r=$$('pxSvg').getBoundingClientRect(),px=e.clientX-r.left;if(px<c.m.l||px>c.Wd-c.m.r)return null;let bi=0,bd=1e9;c.xs.forEach((x,i)=>{const d=Math.abs(c.X(x)-px);if(d<bd){bd=d;bi=i}});return {x:c.xs[bi],px}};
+$$('pxSvg').addEventListener('mousedown',e=>e.preventDefault());
+$$('pxSvg').addEventListener('click',e=>{window.getSelection&&window.getSelection().removeAllRanges();if(cache){const r=$$('pxSvg').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const hb=cache.boxes.find(q=>mx>=q[0]&&mx<=q[0]+q[2]&&my>=q[1]&&my<=q[1]+q[3]);if(hb){if(mx>=hb[0]+hb[2]-22&&my<=hb[1]+22){pins.splice(hb[4],1);draw()}return}}const n=nearX(e);if(!n)return;pins.push(n.x);draw()});
+$$('pxSvg').addEventListener('contextmenu',e=>{e.preventDefault();if(!pins.length||!cache)return;const r=$$('pxSvg').getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;pins.forEach((x,i)=>{const d=Math.abs(cache.X(x)-px);if(d<bd){bd=d;bi=i}});pins.splice(bi,1);draw()});
 $$('pxSvg').addEventListener('mouseleave',()=>{const c=$$('pxCur');if(c)c.style.display='none'});
-$$('pxX').addEventListener('change',()=>{setRange();draw()});
-['pxY1','pxY2','pxLX','pxLY','pxX0','pxX1','pv_D','pv_Cd','pv_Cm','pv_r'].forEach(id=>$$(id).addEventListener('input',draw));
+$$('pxX').addEventListener('change',()=>{pins=[];setRange();draw()});
+['pxY1','pxY2','pxLX','pxLY','pxX0','pxX1','pv_D','pv_Cd','pv_Cm','pv_r','pv_Lb'].forEach(id=>$$(id).addEventListener('input',draw));
 ['pv_h','pv_T','pv_H','pv_z'].forEach(id=>$$(id).addEventListener('change',()=>{const F=fixed();if(F.h>0&&F.T>0){setW(F.h,F.T,-1);setH(Math.max(F.H,HW[0]));st.zf=Math.min(1,Math.max(0,F.zd/st.h));if(typeof eqPlots==='function')eqPlots()}draw()}));
+$$('pv_shape').addEventListener('change',()=>{const bx=$$('pv_shape').value==='box';$$('lbBox').hidden=!bx;$$('dLab').textContent=bx?'width across the waves B (m)':'diameter D (m)';$$('pv_Cd').value=bx?2.0:1.0;$$('pv_Cm').value=bx?2.19:2.0;draw()});
+$$('pxClr').addEventListener('click',()=>{pins=[];draw()});
 new ResizeObserver(draw).observe($$('pxSvg'));
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));const pt=b.dataset.tab==='plots';document.body.classList.toggle('ptab',pt);if(pt){pull();if(!$$('pxX0').value)setRange();draw()}window.scrollTo({top:0})}));
 pull();setRange();
