@@ -311,17 +311,18 @@ const ALL_STEPS = [
     ]
   },
   {
-    id: "jettyShape", short: "Jetty shape", when: () => has("config", "linear"),
-    ctx: [{ when: () => has("jettyLayout", "pmp"), options: { curved: { imgs: ["jPmpC", "jPmpC2"] }, straight: { imgs: ["pmpWalk", "jPmpS"] } } }],
-    title: "Jetty shape",
-    q: "Should the jetty be straight or curved?",
-    why: "The jetty's shape affects module geometry, connections and how the structure responds to waves.",
+    id: "jettyShape", short: "Curves",
+    ctx: [{ when: () => has("jettyLayout", "pmp"), options: { curved: { imgs: ["jPmpC", "jPmpC2"] }, straight: { imgs: ["pmpWalk", "jPmpS"] } } },
+          { when: () => !has("config", "linear"), options: { curved: { imgs: [] }, straight: { imgs: [] } } }],
+    title: "Curves",
+    q: "Does the layout contain curves or not?",
+    why: "Curves can appear in any configuration (jetty, resort, community or marina). They affect module geometry, connections and how the structure responds to waves.",
     tradeoff: "Simplicity and ease of extension against visual interest and fit to the site.",
     options: [
-      { id: "straight", label: "Straight", sub: "A linear run of modules.", imgs: ["tJetty"],
+      { id: "straight", label: "No curves", sub: "Straight runs and edges only: for a jetty, a linear run of modules.", imgs: ["tJetty"],
         gains: ["Simplest connections and fabrication; rectangular modules work directly", "Easy to extend in length", "Predictable load paths"],
         costs: ["Long straight runs see bending from waves of similar length, so joints need articulation", "Less visual interest"], notes: [] },
-      { id: "curved", label: "Curved", sub: "A curving promenade that can follow the shoreline or frame views.", imgs: ["prom"],
+      { id: "curved", label: "Contains curves", sub: "Curved paths or edges, for example a curving promenade that follows the shoreline or frames views.", imgs: ["prom"],
         gains: ["Stronger visual and amenity value", "Can follow the shoreline or wrap around features"],
         costs: ["More complex geometry and angled connections", "Connector loads vary along the curve"],
         notes: [["rule", "Curvature belongs in the deck and path layer, not the float layer: polygonal modules (for example hexagonal) can form the curve."]] }
@@ -901,7 +902,7 @@ function renderBrief() {
 }
 
 const JET_S = ["pmpWalk", "jRetro", "jNarrow", "jPmpS", "smallOctJetS", "tJetty"], JET_C = ["jRetroC", "jNarrowC", "jPmpC", "jPmpC2", "smallOctJetC", "prom", "nEnd"];
-// once the jetty shape is chosen, drop images of the other jetty shape everywhere after that question
+// once curves or no curves is chosen, drop images of the other jetty shape everywhere after that question
 function resolveStep(st) {
   let r = resolveStep0(st);
   if (r.options.some(o => o.onlyIf)) r = { ...r, options: r.options.filter(o => !o.onlyIf || o.onlyIf()) };
