@@ -490,6 +490,24 @@ const ALL_STEPS = [
     ]
   },
   {
+    id: "connect", short: "Module connections",
+    title: "Module connections",
+    q: "How are neighbouring modules joined?",
+    why: "Modules can be joined through the floats or above them. Joining above the floats leaves the float shape free.",
+    tradeoff: "Joint strength and simplicity against freedom of float shape and access to the floats.",
+    options: [
+      { id: "spigot", label: "Spigot connectors between floats", sub: "Whole faces of neighbouring floats meet and overlap.", imgs: [],
+        gains: ["Structurally better than joints at corners or along short wedge faces", "Standard marina hardware"],
+        costs: ["Works best with square and hexagonal floats; octagonal floats meet a neighbour on only four of eight faces", "Curved or wedge floats need special connectors"], notes: [] },
+      { id: "frame", label: "Frame bolted on top of the floats", sub: "An aluminium or steel frame links the modules above the floats.", imgs: [],
+        gains: ["Any float shape can be used", "Floats can be swapped without breaking the joints"],
+        costs: ["Extra frame material, mass and cost", "Frame must resist corrosion and fatigue"], notes: [] },
+      { id: "deck", label: "Deck connects the modules", sub: "The deck or path layer above the floats spans the joints.", imgs: [],
+        gains: ["Joints and walking surface in one", "Curves can be laid in the deck over regular floats"],
+        costs: ["Only where there is a deck or path", "Deck fixings carry the connection loads"], notes: [] }
+    ]
+  },
+  {
     id: "buoyancy", short: "Root zone solutions", multi: true, when: () => narrowF(),
     ctx: [{ when: () => fixedShape() === "hex", options: { lighter: { thumb: "img/lightweight-substrate-hex.jpg", thumbFit: "contain", imgs: ["lightSubHex"] }, more: { label: "Perimeter floats (hexagonal), without internal buoyancy", sub: "Narrow floats on all six sides of the hexagonal planter instead of two wide ones; no buoyancy chambers inside the planter.", thumb: null, imgs: ["hex", "cluster"] } } },
       { when: () => fixedShape() === "oct", options: { small: { jetty: true, imgs: ["smallOctTop", "smallOctOne", "nSmall"] }, lighter: { thumb: "img/lightweight-substrate-oct.jpg", thumbFit: "contain", imgs: ["lightSubOct"] }, more: { label: "Perimeter floats (octagonal), without internal buoyancy", sub: "Narrow floats on all eight sides of the octagonal planter instead of two wide ones; no buoyancy chambers inside the planter.", thumb: null, imgs: ["octMature"] } } },
@@ -566,6 +584,9 @@ const ALL_STEPS = [
       { id: "panels", label: "Removable FRP panels", sub: "On the MDS: two 0.25 m panels about 0.66 m apart, splitting the planter into three.", imgs: [],
         gains: ["Firm footing with access to every plant", "Panels can be lifted for planting and substrate work"],
         costs: ["Shades and covers part of the planting area", "Panels need supports across the planter"], notes: [] },
+      { id: "celltops", label: "Soil cell top panels (for example MastaVault)", sub: "Optional deck panels clipped on top of the soil cells; people walk on the panels over the planting.", imgs: ["mv2"],
+        gains: ["Firm footing over the planting without a separate walkway structure", "The soil cells carry the load, so the substrate below stays uncompacted for roots", "Panels can be left off over the tree pits and lifted for planting and substrate work"],
+        costs: ["Only with soil cells (see added buoyancy)", "Panels cover part of the root zone and shade the substrate", "Adds live load on the module: needs freeboard and stability"], notes: [] },
       { id: "fullmesh", label: "Full FRP mesh cover", sub: "Mesh over the whole planter, plants grow through openings.", imgs: [],
         gains: ["Walk anywhere safely", "Protects substrate from wind and wave scour"],
         costs: ["Openings must suit growing stems and prop roots", "Harder access to the substrate below", "More material and cost"], notes: [] },
@@ -647,6 +668,9 @@ const ALL_STEPS = [
       { id: "arm", label: "Rigid arm to shore or structure", sub: "Strut connection.", imgs: [],
         gains: ["Fixed position next to an existing wharf or seawall", "Direct access from land"],
         costs: ["Transfers loads into the shore structure", "Hinges must allow full tidal range"], notes: [] },
+      { id: "flexible", label: "Flexible (elastic) mooring", sub: "Elastic rubber hawsers to anchors, for example Seaflex.", imgs: [],
+        gains: ["Small footprint and little swing: the lines stretch with tide and waves", "Absorbs peak loads, so lighter fixings and anchors", "Lines stay off the seabed, so no chain scour on seagrass or roots"],
+        costs: ["Elastic elements age under sun and fouling: inspect and replace", "Each line is sized for a set depth and tide range, so measure the site first", "Higher cost per line than chain"], notes: [] },
       { id: "open", label: "Keep it open", sub: "Design fixings for all types.", imgs: [],
         gains: ["One module design for many sites"],
         costs: ["Fixings sized for the worst case on every module", "Higher cost per module"], notes: [] }

@@ -66,6 +66,17 @@ body.has-dock main,body.has-dock header{margin-right:360px}
 .col[data-shape="square"]{--shc:#3a7bd5;background:linear-gradient(#f3f7fd,#fbfdfc 120px)}
 .col[data-shape="hex"]{--shc:#1f9e8a;background:linear-gradient(#f0faf8,#fbfdfc 120px)}
 .col[data-shape="oct"]{--shc:#8a5cc7;background:linear-gradient(#f7f3fc,#fbfdfc 120px)}
+/* colour by main float type; yellow pattern for buoyancy inside the planter (matches paper Figs 5-8) */
+.col[data-strat]{border-top:8px solid transparent;background:var(--pat,linear-gradient(transparent,transparent)) top left/var(--patsz,100% 8px) repeat-x border-box,linear-gradient(var(--shc),var(--shc)) top/100% 8px no-repeat border-box,linear-gradient(var(--tint),#fbfdfc 120px) padding-box}
+.col[data-strat="par"]{--shc:#2b6fd6;--tint:#eef3fd}
+.col[data-strat="pots"]{--shc:#12b5cb;--tint:#ebf9fb}
+.col[data-strat="L"]{--shc:#f28c28;--tint:#fef3e8}
+.col[data-strat="perim"]{--shc:#1fa36a;--tint:#ebf7f1}
+.col[data-strat="step"]{--shc:#ff2d95;--tint:#fff0f7}
+.col[data-add="cells"]{--pat:radial-gradient(circle,#ffd60a 1.8px,transparent 2.3px);--patsz:8px 8px}
+.col[data-add="h"]{--pat:linear-gradient(transparent 3px,#ffd60a 3px 5px,transparent 5px);--patsz:100% 8px}
+.col[data-add="v"]{--pat:linear-gradient(90deg,transparent 3px,#ffd60a 3px 5px,transparent 5px);--patsz:8px 8px}
+.col[data-add="hv"]{--pat:linear-gradient(transparent 3px,#ffd60a 3px 5px,transparent 5px),linear-gradient(90deg,transparent 3px,#ffd60a 3px 5px,transparent 5px);--patsz:8px 8px}
 .col .top input{border-color:var(--shc);color:var(--shc)}
 .shp{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--shc);border-radius:99px;padding:1px 8px;margin-right:4px}
 .typ{display:inline-block;font-size:10.5px;font-weight:600;color:var(--shc);border:1px solid var(--shc);border-radius:99px;padding:0 7px}
@@ -776,7 +787,7 @@ const isComplex=s=>s.rem==="step"||s.pwt>0||(s.cells||0)>0;
 const visible=()=>cols.map((s,i)=>i).filter(i=>view==="complex"||!isComplex(cols[i]));
 function renderCols(){
  const el=document.getElementById("cols");const CX=view==="complex";
- el.innerHTML=visible().map(i=>{const s=cols[i];const shp=s.rem==="pair"?"square":s.shape,TY={ring:"Perimeter floats",base:"Buoyant base",pair:"Two parallel floats",step:"Stepped (L) floats"};return `<div class="col" data-i="${i}" data-shape="${shp}"${s.fromGuide?' style="outline:3px solid #d32f2f;outline-offset:2px"':""}>
+ el.innerHTML=visible().map(i=>{const s=cols[i];const shp=s.rem==="pair"?"square":s.shape,TY={ring:"Perimeter floats",base:"Buoyant base",pair:"Two parallel floats",step:"Stepped (L) floats"};const ST=s.rem==="step"?"step":s.rem==="pair"?(s.side>0?"pots":s.pwt>0?"L":"par"):"perim",AD=s.cells>0?"cells":(s.nh>0&&s.nv>0)?"hv":s.nh>0?"h":s.nv>0?"v":"";return `<div class="col" data-i="${i}" data-shape="${shp}" data-strat="${ST}"${AD?` data-add="${AD}"`:""}${s.fromGuide?' style="outline:3px solid #d32f2f;outline-offset:2px"':""}>
   <div><span class="shp">${SHAPE[shp]}</span><span class="typ">${TY[s.rem]||""}${s.pwt>0?" · L-shaped":""}${(s.cells||0)>0?" · MastaVault":""}</span></div>
   <div class="top"><input data-k="name" value="${s.name.replace(/"/g,'&quot;')}"><button class="x" data-del="${i}" title="Remove">×</button></div>
   <div class="pp">
