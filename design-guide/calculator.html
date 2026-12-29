@@ -149,6 +149,13 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
   <div class="note">Colour = float type · dashed = soil cells · marker: ■ square, ● hexagonal, ◆ octagonal.</div>
  </div>
 </div>
+<details id="stpbox" style="margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px" open>
+ <summary style="cursor:pointer;font-weight:600">Stepped-float presets: compare five foot shapes in one chart</summary>
+ <p class="note" style="margin:6px 0">Each preset is a stepped float with its own top width, bottom width and depth, all at the same total buoyant volume. A wider top needs a shorter foot (mildly stepped); a narrow top needs a long foot under the planter (strongly stepped). Bottom width 0 = auto (the foot reaches as far under the planter as the buoyancy needs, at depth d); a bottom width above 0 fixes the foot and solves its depth. Depth 0 = the common float depth d. Edit any value, then press the button: the five presets are added as options (pink, light = mild to dark = strong), only they are selected, and the chart shows roll stability (metacentric height GM) against above-ground tree mass from 0 to 300 kg. Change the axis or outputs above to see anything else.</p>
+ <div class="pp" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px"><label>Module shape<select id="stpShape"><option value="square">Square</option><option value="hex">Hexagonal</option><option value="oct">Octagonal</option></select></label><label>Soil cells (% of planter)<input type="number" id="stpCells" min="0" max="90" step="5" value="40"></label><label>&nbsp;<button class="add" id="stpGo" style="width:100%">Plot these 5 presets</button></label></div>
+ <table id="stpTab" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">Preset</th><th>Top width w (m)</th><th>Bottom width w<sub>b</sub> (m, 0 = auto)</th><th>Depth (m, 0 = common d)</th></tr></thead><tbody></tbody></table>
+ <div style="display:flex;gap:8px;margin-top:6px"><button class="add" id="stpReset">Reset presets</button><button class="add" id="stpDel">Remove presets from options</button></div>
+</details>
 <div style="display:flex;gap:8px;margin:10px 0"><button class="add" id="pcsv">⤓ Download data (CSV)</button><button class="add" id="ppngall">⤓ All charts (PNG)</button></div>
 <div id="pcharts" class="pcharts"></div>
 </section>
@@ -238,6 +245,7 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <div class="eq">Submerged pipe segment (radius r, centre depth z<sub>c</sub>, h = z<sub>c</sub> + r − f): A<sub>seg</sub> = r² cos⁻¹((r − h)/r) − (r − h)√(2rh − h²)</div>
 <p class="note">f = depth of the waterline below the deck / substrate surface (freeboard), solved by bisection. Depths are measured downward from the deck. Ring floats span 0…d, vertical pipes 0…L<sub>v</sub>, substrate 0…D<sub>s</sub>, horizontal pipes lie on the planter floor, and the buoyant base spans D<sub>s</sub>…D<sub>s</sub>+h<sub>b</sub>. The planter is treated as porous: submerged substrate is buoyed by the water around it. Reserve buoyancy = ρ<sub>w</sub>V<sub>disp</sub>(0)/M − 1.</p>
 <div class="eq">m<sub>mg</sub> = q<sub>mg</sub> · A<sub>wet</sub>(f), &nbsp; net load in water = m<sub>mg</sub> (1 − ρ<sub>w</sub>/ρ<sub>mg</sub>)</div>
+<p class="note"><b>Contribution of roots to buoyancy.</b> Roots grow in place of substrate. The root volume V<sub>root</sub> (default 0) is taken out of the planter's substrate and given the root tissue density ρ<sub>root</sub> (default 1000 kg/m³, an assumed value for live, waterlogged roots), so m<sub>sub</sub> = ρ<sub>sat</sub>(V<sub>p</sub> − V<sub>root</sub>) + ρ<sub>root</sub>V<sub>root</sub>; the planter's volume, and so its displacement, are unchanged. Roots are spread evenly through the substrate depth. With V<sub>root</sub> = 0 the whole planter is weighed as substrate, which is conservative.</p>
 <p class="note"><b>Marine growth.</b> q<sub>mg</sub> is the wet mass of growth per m² of submerged float surface (bottoms and wetted sides of the floats, stepped feet and buoyant base); A<sub>wet</sub>(f) is that surface below the waterline, so f is solved with the growth included. Growth on connectors, pipes inside the planter, mooring lines and the root zone is not included. Presets: none; light, 2 kg/m² (assumed, biofilm and algae in the first months); moderate, 8 kg/m² (6.3–9.7 kg/m² measured on a concrete floating breakwater after nine months, Ruiz Maestre et al. 2026); heavy, 20 kg/m² (assumed, thick mussel cover after several years). Growth density ρ<sub>mg</sub> = 1325 kg/m³ by default (DNV-RP-C205). Growth also adds mass for the stability and period estimates, placed at mid-depth of the submerged float. Drag and wave loads from growth are not modelled.</p>
 </section>
 </main>
@@ -261,7 +269,7 @@ const G_DEF=[
  ["Vb","Total buoyant volume V<sub>b</sub> (m³, used only in same-volume mode)",4.56,0.1],
  ["d","Float depth d (m): full height of the floats",0.95,0.05],
  ["rhoS","Saturated substrate density (kg/m³)",1900,50],
- ["tree","Tree mass above water (kg)",80,10],
+ ["tree","Above-ground tree mass (kg)",80,10],
  ["treeH","Mangrove height above the substrate surface (m) (drawings only)",4,0.5],
  ["treeCG","Tree centre of mass above deck (m) (stability)",1.5,0.1],
  ["Cah","Heave added-mass coefficient C<sub>a,h</sub> (× displaced mass)",0.5,0.1],
@@ -275,6 +283,8 @@ const G_DEF=[
  ["gapMax","Floating forest: max gap between planters (m)",1.2,0.1],
  ["pathMin","&quot;Mangroves–path–mangroves&quot;: min float path width (m) · AS 3962: fingers 0.9, walkways 1.5",0.9,0.1],
  ["cellPl","Soil cell plastic (% of cell volume)",5,1],
+ ["Vroot","Root volume below ground, in the planter (m³) · replaces substrate · 0 = none",0,0.05],
+ ["rhoR","Root tissue density, waterlogged (kg/m³)",1000,10],
  ["mgMass","Marine growth on submerged float surfaces, wet mass (kg/m²) · 0 = none",0,1],
  ["mgRho","Marine growth density (kg/m³)",1325,25],
 ];
@@ -371,7 +381,8 @@ function compute(s0){
  if(g.shell) S+=cin*Ds+Ain;
  if(g.shell&&wp) S+=2*(2*(wp+pl)*Dp+wp*pl);
  const mpl=S*t*g.rhoP+Vcellpl*g.rhoP;
- const msub=g.rhoS*(Vsub+Vside), mdeck=g.qDeck*Apath, mlive=g.qLive*1000/9.81*Apath;
+ const Vr=Math.min(Math.max(0,g.Vroot||0),Vsub), mroot=(g.rhoR-g.rhoS)*Vr;
+ const msub=g.rhoS*(Vsub+Vside)+mroot, mdeck=g.qDeck*Apath, mlive=g.qLive*1000/9.81*Apath;
  const M=msub+g.tree+mpl+mdeck+mlive;
  const zc=Ds-s.Dh/2, rr=s.Dh/2;
  const disp=f=>{let V=0;
@@ -420,7 +431,7 @@ function compute(s0){
   let Awp=0,Iwr=0,Iwp=0;E.forEach(o=>{if(o.top<=f&&f<o.bot){Awp+=o.A;Iwr+=o.Ir;Iwp+=o.Ip;}});
   const flt=pair?{z:(pL?dS:g.d)/2,kr:(a/2+w/2)**2+w*w/12,kp:L*L/12}:s.rem==="base"?{z:Ds+hb/2,kr:Ip(a)/Ain,kp:Ip(a)/Ain}:{z:(step?dS:g.d)/2,kr:(Ip(b)-Ip(a))/Math.max(1e-9,Aout-Ain),kp:(Ip(b)-Ip(a))/Math.max(1e-9,Aout-Ain)};
   const subK=pair?{kr:a*a/12,kp:L*L/12}:{kr:Ip(a)/Ain,kp:Ip(a)/Ain};
-  const ms=[[g.rhoS*Vsub,Ds/2,subK.kr,subK.kp],[g.tree,-g.treeCG,0,0],[mpl,flt.z,flt.kr,flt.kp],[mdeck+mlive,0,flt.kr,flt.kp]];
+  const ms=[[g.rhoS*Vsub+mroot,Ds/2,subK.kr,subK.kp],[g.tree,-g.treeCG,0,0],[mpl,flt.z,flt.kr,flt.kp],[mdeck+mlive,0,flt.kr,flt.kp]];
   if(wp) ms.push([g.rhoS*Vside,Dp/2,(a/2+w+wp/2)**2+wp*wp/12,pl*pl/12]);
   if(mg>0) ms.push([mg,(f+zmax)/2,flt.kr,flt.kp]);
   const zG=ms.reduce((t,m)=>t+m[0]*m[1],0)/Mt;
@@ -786,9 +797,9 @@ function openPair(i){
 
 function renderGlobals(){
  const el=document.getElementById("globals");
- const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,15,1],rhoP:[900,1500,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],mgMass:[0,40,1],mgRho:[1025,1600,25],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
+ const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,15,1],rhoP:[900,1500,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],mgMass:[0,40,1],Vroot:[0,2,0.05],rhoR:[800,1300,10],mgRho:[1025,1600,25],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
  const SL=(k,st)=>{const [mn,mx,ss]=RG[k]||[0,10,st];return `<span class="rr"><input type="range" min="${mn}" max="${mx}" step="${ss}" data-g="${k}" value="${g[k]}"><input type="number" step="${st}" data-g="${k}" value="${g[k]}"></span>`;};
- const GC={treeCG:"stab",Cah:"stab",Car:"stab",treeH:"geo",canopyW:"geo",Vp:"geo",Ds:"geo",Vb:"geo",d:"geo",rhoS:"mat",tree:"mat",t:"mat",rhoP:"mat",qDeck:"mat",qLive:"mat",rhoW:"mat",cellPl:"mat",mgMass:"mat",mgRho:"mat",gapMax:"crit",pathMin:"crit"};
+ const GC={treeCG:"stab",Cah:"stab",Car:"stab",treeH:"geo",canopyW:"geo",Vp:"geo",Ds:"geo",Vb:"geo",d:"geo",rhoS:"mat",tree:"mat",t:"mat",rhoP:"mat",qDeck:"mat",qLive:"mat",rhoW:"mat",cellPl:"mat",mgMass:"mat",Vroot:"mat",rhoR:"mat",mgRho:"mat",gapMax:"crit",pathMin:"crit"};
  el.innerHTML=`<div class="glegend" style="grid-column:1/-1"><span><i style="background:#3a7bd5"></i>Geometry</span><span><i style="background:#b0651b"></i>Materials &amp; loads</span><span><i style="background:#2d8a3e"></i>Layout criteria</span><span><i style="background:#8a5cc7"></i>Float sizing</span><span><i style="background:#1f7fa8"></i>Stability &amp; motions</span></div>`+G_DEF.map(([k,l,,st])=>`<label class="gc-${GC[k]||"mat"}">${l}${SL(k,st)}</label>`).join("")+
  `<label class="gc-size">Float sizing<select data-g="mode"><option value="vol"${g.mode==="vol"?" selected":""}>Same total buoyant volume for all</option><option value="fb"${g.mode==="fb"?" selected":""}>Size floats to a target freeboard</option><option value="sub"${g.mode==="sub"?" selected":""}>Size floats to a submerged share of the substrate</option></select></label>`+
  (g.mode==="sub"?`<label class="gc-size">Substrate submerged (% of D<sub>s</sub>)${SL("subPct",5)}</label><div class="note" style="align-self:end">→ ${fmt(g.Ds*g.subPct/100)} m submerged, ${fmt(g.Ds*(1-g.subPct/100))} m above water = freeboard ${fmt(g.Ds*(1-g.subPct/100)*1000,0)} mm</div>`:g.mode==="fb"?`<label class="gc-size">Target freeboard (mm)${SL("fbTarget",10)}</label>`:"")+
@@ -896,10 +907,10 @@ if(P)renderPlots();else renderCols();}));
 /* ---------- Plots tab ---------- */
 const PX_G=[["Vp","Planter (substrate) volume V_p","m³",0.5,6],["Ds","Substrate depth D_s","m",0.2,1.5],["Vb","Total buoyant volume V_b (same-volume sizing)","m³",1,10],["d","Float depth d","m",0.3,2.5],
  ["fbTarget","Target freeboard (freeboard sizing)","mm",50,500],["subPct","Substrate submerged, % of D_s (submerged sizing)","%",0,100],
- ["rhoS","Saturated substrate density ρ_s","kg/m³",600,2600],["tree","Tree mass above water","kg",0,500],["treeCG","Tree centre of mass above deck","m",0,5],
+ ["rhoS","Saturated substrate density ρ_s","kg/m³",600,2600],["tree","Above-ground tree mass","kg",0,500],["treeCG","Tree centre of mass above deck","m",0,5],
  ["Cah","Heave added-mass coefficient C_a,h","–",0,2],["Car","Roll/pitch added-inertia coefficient C_a,r","–",0,1],
  ["t","Plastic wall thickness t","mm",2,15],["rhoP","Plastic density","kg/m³",900,1500],["qDeck","Decking/frame on paths","kg/m²",0,100],["qLive","Live load on paths","kPa",0,5],
- ["rhoW","Water density","kg/m³",995,1035],["cellPl","Soil cell plastic (% of cell volume)","%",0,20],["mgMass","Marine growth on floats, wet mass","kg/m²",0,40]];
+ ["rhoW","Water density","kg/m³",995,1035],["cellPl","Soil cell plastic (% of cell volume)","%",0,20],["mgMass","Marine growth on floats, wet mass","kg/m²",0,40],["Vroot","Root volume below ground","m³",0,2]];
 const PX_O=[["cells","Soil cells (MastaVault), % of planter volume","%",0,90],["wt","Stepped float top width w","m",0.05,0.6],["dt","Stepped float depth (0 = common d)","m",0.6,2.5],["wb","Stepped float bottom width w_b (0 = auto)","m",0.2,1.2],
  ["pwt","Parallel L-float top width","m",0.05,0.8],["pdt","Parallel L-float depth","m",0.6,2.5],["pwb","Parallel L-float bottom width w_b (0 = auto)","m",0.2,1.2],["side","Attached non-buoyant planter width p","m",0,1.5],["sideD","Attached planter depth D_p","m",0.1,1],
  ["Lf","Parallel float length L (0 = planter width)","m",1,6],["nv","Number of vertical pipes","",0,30],["Dv","Vertical pipe diameter","m",0.1,0.6],["Lv","Vertical pipe length","m",0.3,2],
@@ -916,7 +927,8 @@ const PY=[
  ["BMr","BM roll","m",r=>r.st&&r.st.BMr],["GMr","Metacentric height GM, roll","m",r=>r.st&&r.st.GMr],["GMp","Metacentric height GM, pitch","m",r=>r.st&&r.st.GMp],
  ["Th","Heave natural period T_h","s",r=>r.st&&r.st.Th],["Tr","Roll natural period T_r","s",r=>r.st&&r.st.Tr],["Tp","Pitch natural period T_p","s",r=>r.st&&r.st.Tp]];
 const PX_ALL=[...PX_G.map(x=>[...x,"g"]),...PX_O.map(x=>[...x,"o"])];
-const P_TYPE=s=>s.rem==="pair"?(s.side>0?["#e87ba4","Parallel + attached pots"]:s.pwt>0?["#a0672a","Parallel L-floats"]:["#6250d6","Two parallel floats"]):
+const STP_COL=["#ffb3d1","#ff7fb3","#ff2d95","#c2006b","#7a0043"];
+const P_TYPE=s=>s.preset?[STP_COL[s.preset-1],"Stepped-float preset "+s.preset]:s.rem==="pair"?(s.side>0?["#e87ba4","Parallel + attached pots"]:s.pwt>0?["#a0672a","Parallel L-floats"]:["#6250d6","Two parallel floats"]):
  s.rem==="step"?["#eb6834","Stepped (L) floats"]:s.rem==="base"?["#0f5f73","Buoyant base"]:s.nh>0?["#1baf7a","Perimeter + horizontal pipes"]:s.nv>0?["#eda100","Perimeter + vertical pipes"]:["#2a78d6","Perimeter floats"];
 const P_MK=s=>s.rem==="pair"?"square":s.shape;
 const pMarker=(sh,x,y,c,hollow)=>{const f=hollow?"#fff":c;return sh==="square"?`<rect x="${x-3.2}" y="${y-3.2}" width="6.4" height="6.4" fill="${f}" stroke="${c}" stroke-width="1.3"/>`:
@@ -954,7 +966,27 @@ function pInit(){
  document.getElementById("pcsv").addEventListener("click",pCsv);
  document.getElementById("ppngall").addEventListener("click",async()=>{for(const yk of PST.ys){await pSaveChart(yk,"png");}});
 }
+const STP_DEF=[["1 · mildest",0.45,0,0],["2 · mild",0.40,0,0],["3 · moderate",0.30,0,0],["4 · strong",0.25,0,0],["5 · strongest (Table 4)",0.20,0,0]];
+let STP=JSON.parse(JSON.stringify(STP_DEF));
+function stpRender(){const tb=document.querySelector("#stpTab tbody");if(!tb)return;
+ tb.innerHTML=STP.map((p,k)=>`<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:${STP_COL[k]};vertical-align:middle;margin-right:5px"></span>${p[0]}</td>${[1,2,3].map(j=>`<td><input type="number" min="0" step="0.05" data-sp="${k},${j}" value="${p[j]}"></td>`).join("")}</tr>`).join("");
+ tb.querySelectorAll("[data-sp]").forEach(i=>i.addEventListener("input",e=>{const [k,j]=e.target.dataset.sp.split(",").map(Number);STP[k][j]=Math.max(0,parseFloat(e.target.value)||0);}));}
+function stpApply(){const sh=document.getElementById("stpShape").value,cl=Math.max(0,Math.min(90,parseFloat(document.getElementById("stpCells").value)||0));
+ const SN={square:"sq.",hex:"hex.",oct:"oct."}[sh];
+ cols=cols.filter(s=>!s.preset);
+ STP.forEach((p,k)=>{const [lab,wt,wb,dt]=p;cols.push({name:`Preset ${lab.split(" · ")[0]}: ${SN} stepped, w ${wt} m${wb>0?`, w_b ${wb} m`:", w_b auto"}${dt>0?`, d ${dt} m`:""}${cl>0?`, cells ${cl}%`:""}`,shape:sh,rem:"step",wt:Math.max(0.01,wt),wb,dt,cells:cl,nv:0,Dv:0.3,Lv:0.9,nh:0,Dh:0.3,preset:k+1});});
+ PST.sel=new Set(cols.map((s,i)=>i).filter(i=>cols[i].preset));
+ PST.x="tree";PST.xaxis="param";PST.ys=["GMr"];
+ const px=document.getElementById("px");if(px)px.value="tree";const xa=document.getElementById("pxaxis");if(xa)xa.value="param";
+ document.getElementById("pmin").value=0;document.getElementById("pmax").value=300;
+ document.querySelectorAll("#pys input").forEach(i=>i.checked=i.value==="GMr");
+ renderPlots();document.getElementById("pcharts").scrollIntoView({behavior:"smooth",block:"start"});}
+function stpInit(){if(!document.getElementById("stpTab")||stpInit.done)return;stpInit.done=true;stpRender();
+ document.getElementById("stpGo").addEventListener("click",stpApply);
+ document.getElementById("stpReset").addEventListener("click",()=>{STP=JSON.parse(JSON.stringify(STP_DEF));stpRender();});
+ document.getElementById("stpDel").addEventListener("click",()=>{cols=cols.filter(s=>!s.preset);PST.sel=new Set(cols.map((s,i)=>i));renderPlots();});}
 function pOpts(){
+ stpInit();
  if(!PST.sel)PST.sel=new Set(cols.map((s,i)=>i));
  const el=document.getElementById("popts");
  el.innerHTML=cols.map((s,i)=>`<label title="${P_TYPE(s)[1]}"><input type="checkbox" value="${i}"${PST.sel.has(i)?" checked":""}>${pSw(s)}${s.name}</label>`).join("");
