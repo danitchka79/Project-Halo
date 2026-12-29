@@ -108,7 +108,7 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <body>
 <header>
 <h1>MICI Float Comparison Calculator</h1>
-<p class="lede">Every option gets the <b>same planter (substrate) volume</b> and the <b>same total buoyant volume</b> (floats + buoyancy chambers). The calculator works out the geometry each option then needs, and compares planting area, gap between planters, plastic and floating behaviour. Concept-level estimate only: not a substitute for a stability and structural check.</p>
+<p class="lede">Every option gets the <b>same planter (substrate) volume</b> and the <b>same total buoyant volume</b> (floats + buoyancy chambers). The calculator works out the geometry each option then needs, and compares planting area, gap between planters, float material mass and floating behaviour. Concept-level estimate only: not a substitute for a stability and structural check.</p>
 <nav class="tabs"><button data-view="simple" class="on">Simple floats</button><button data-view="complex">All floats (including L-shaped floats, MastaVault)</button><button data-view="plots">Plots</button></nav>
 </header>
 <main>
@@ -228,7 +228,7 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <div class="eq">Heave: T<sub>h</sub> = 2π √( M (1 + C<sub>a,h</sub>) / (ρ<sub>w</sub> g A<sub>wp</sub>) )</div>
 <div class="eq">Roll / pitch: T<sub>r</sub> = 2π √( I<sub>G</sub> (1 + C<sub>a,r</sub>) / (M g GM) ), &nbsp; I<sub>G</sub> = Σ m<sub>i</sub> (k<sub>i</sub>² + (z<sub>i</sub> − z<sub>G</sub>)²)</div>
 <p class="note">Small-angle hydrostatics with the porous substrate counted as buoyant volume (it moves with the module). Added-mass coefficients are rough inputs; use a diffraction model (e.g. ANSYS Aqwa) or flume tests for design values. Periods ignore mooring stiffness and connections between modules.</p>
-<h3>4. Plastic (wall area × thickness t × density ρ<sub>pl</sub>)</h3>
+<h3>4. Float material (wall area × thickness t × density ρ<sub>pl</sub>)</h3>
 <div class="eq">Ring: S = (c b + c a) · d + 2 (A<sub>out</sub> − A<sub>in</sub>)</div>
 <div class="eq">Two parallel floats: S = 2 · 2 (w L + w d + L d)</div>
 <div class="eq">Stepped floats: S = c b (D<sub>s</sub> + h<sub>f</sub>) + c a D<sub>s</sub> + c a<sub>i</sub> h<sub>f</sub> + k(b² − a²) + k(a² − a<sub>i</sub>²) + k(b² − a<sub>i</sub>²)</div>
@@ -236,7 +236,7 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <div class="eq">Pipes: S = Σ (π D L<sub>i</sub> + π D² / 2) &nbsp;(L<sub>i</sub> = wall-to-wall chord for horizontal pipes)</div>
 <div class="eq">Planter shell (optional): S = c a · D<sub>s</sub> + A<sub>in</sub></div>
 <div class="eq">m<sub>pl</sub> = S · t · ρ<sub>pl</sub></div>
-<p class="note">Assumes one continuous ring float. Real perimeter floats are segmented, which adds end walls, so ring plastic is a lower bound.</p>
+<p class="note">Assumes one continuous ring float. Real perimeter floats are segmented, which adds end walls, so the ring float material mass is a lower bound.</p>
 
 <h3>5. Flotation (vertical equilibrium)</h3>
 <div class="eq">ρ<sub>w</sub> · V<sub>disp</sub>(f) = M = m<sub>sub</sub> + m<sub>tree</sub> + m<sub>pl</sub> + m<sub>deck</sub> + m<sub>live</sub></div>
@@ -245,7 +245,7 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <div class="eq">Submerged pipe segment (radius r, centre depth z<sub>c</sub>, h = z<sub>c</sub> + r − f): A<sub>seg</sub> = r² cos⁻¹((r − h)/r) − (r − h)√(2rh − h²)</div>
 <p class="note">f = depth of the waterline below the deck / substrate surface (freeboard), solved by bisection. Depths are measured downward from the deck. Ring floats span 0…d, vertical pipes 0…L<sub>v</sub>, substrate 0…D<sub>s</sub>, horizontal pipes lie on the planter floor, and the buoyant base spans D<sub>s</sub>…D<sub>s</sub>+h<sub>b</sub>. The planter is treated as porous: submerged substrate is buoyed by the water around it. Reserve buoyancy = ρ<sub>w</sub>V<sub>disp</sub>(0)/M − 1.</p>
 <div class="eq">m<sub>mg</sub> = q<sub>mg</sub> · A<sub>wet</sub>(f), &nbsp; net load in water = m<sub>mg</sub> (1 − ρ<sub>w</sub>/ρ<sub>mg</sub>)</div>
-<p class="note"><b>Float material.</b> The floats are hollow shells of wall thickness t and density ρ<sub>pl</sub>. Presets: rotomoulded HDPE, t = 6 mm, 950 kg/m³, for sheltered sites; concrete shell, t = 75 mm, 2400 kg/m³ (assumed typical values), for more exposed sites and longer design lives. A concrete shell adds much more mass, so the same buoyant volume gives less freeboard. For bamboo, recycled or repurposed floats (a boat hull, a wind-turbine blade, an aircraft fuselage) enter their own wall thickness and density, or their measured buoyant volume and mass. Outputs labelled "plastic" then mean float wall mass. A solid (foam-filled) core is not modelled.</p>
+<p class="note"><b>Float material.</b> The floats are hollow shells of wall thickness t and density ρ<sub>pl</sub>. Presets: rotomoulded HDPE, t = 6 mm, 950 kg/m³, for sheltered sites; concrete shell, t = 75 mm, 2400 kg/m³, for more exposed sites and longer design lives; steel, t = 6 mm, 7850 kg/m³; aluminium, t = 5 mm, 2700 kg/m³ (assumed typical values). A concrete or steel shell adds much more mass, so the same buoyant volume gives less freeboard. For bamboo, recycled or repurposed floats (a boat hull, a wind-turbine blade, an aircraft fuselage) enter their own wall thickness and density, or their measured buoyant volume and mass. "Float material" outputs are the float wall mass of whichever material is chosen; they read as plastic only for HDPE. A solid (foam-filled) core is not modelled.</p>
 <p class="note"><b>Contribution of roots to buoyancy.</b> Roots grow in place of substrate. The root volume V<sub>root</sub> (default 0) is taken out of the planter's substrate and given the root tissue density ρ<sub>root</sub> (default 1000 kg/m³, an assumed value for live, waterlogged roots), so m<sub>sub</sub> = ρ<sub>sat</sub>(V<sub>p</sub> − V<sub>root</sub>) + ρ<sub>root</sub>V<sub>root</sub>; the planter's volume, and so its displacement, are unchanged. Roots are spread evenly through the substrate depth. With V<sub>root</sub> = 0 the whole planter is weighed as substrate, which is conservative.</p>
 <p class="note"><b>Marine growth.</b> q<sub>mg</sub> is the wet mass of growth per m² of submerged float surface (bottoms and wetted sides of the floats, stepped feet and buoyant base); A<sub>wet</sub>(f) is that surface below the waterline, so f is solved with the growth included. Growth on connectors, pipes inside the planter, mooring lines and the root zone is not included. Presets: none; light, 2 kg/m² (assumed, biofilm and algae in the first months); moderate, 8 kg/m² (6.3–9.7 kg/m² measured on a concrete floating breakwater after nine months, Ruiz Maestre et al. 2026); heavy, 20 kg/m² (assumed, thick mussel cover after several years). Growth density ρ<sub>mg</sub> = 1325 kg/m³ by default (DNV-RP-C205). Growth also adds mass for the stability and period estimates, placed at mid-depth of the submerged float. Drag and wave loads from growth are not modelled.</p>
 </section>
@@ -381,7 +381,7 @@ function compute(s0){
  S+=Math.PI*s.Dh*LhTot+s.nh*Math.PI*s.Dh*s.Dh/2;
  if(g.shell) S+=cin*Ds+Ain;
  if(g.shell&&wp) S+=2*(2*(wp+pl)*Dp+wp*pl);
- const mpl=S*t*g.rhoP+Vcellpl*g.rhoP;
+ const mpl=S*t*g.rhoP+Vcellpl*950; // soil cells are plastic (PP/HDPE) whatever the float material
  const Vr=Math.min(Math.max(0,g.Vroot||0),Vsub), mroot=(g.rhoR-g.rhoS)*Vr;
  const msub=g.rhoS*(Vsub+Vside)+mroot, mdeck=g.qDeck*Apath, mlive=g.qLive*1000/9.81*Apath;
  const M=msub+g.tree+mpl+mdeck+mlive;
@@ -462,7 +462,7 @@ function compute(s0){
  const tn=Math.tan(Math.PI/N[s.shape]),sa=pair?a:a*tn,sb=pair?b:b*tn;
  if(st&&st.GMr<=0) warns.push("Negative metacentric height (GM ≤ 0): the module is unstable in roll.");
  if(st&&pair&&st.GMp<=0) warns.push("Negative pitch GM for a single module: it relies on being connected end-to-end to neighbouring modules (or a longer float length L).");
- return {st,wp,Dp,hf,e,ai,sa,sb,L,Lfl,Vsub,msub,fc,Vcellpl,Vwater,mcell:Vcellpl*g.rhoP,a,b,w,hb,Ain,Aout,Aplant,Apath,ratio:Aplant/Aout,gap,Vch,Vv,Vh,Vrem,Vtot:Vch+Vrem,mpl,plPer:mpl/Aplant,M,mg,Awet,cap,reserve:cap/M-1,f,sinks,zmax,draft:sinks?null:zmax-f,subWet:sinks?1:Math.max(0,Ds-f)/Ds,warns};
+ return {st,wp,Dp,hf,e,ai,sa,sb,L,Lfl,Vsub,msub,fc,Vcellpl,Vwater,mcell:Vcellpl*950,a,b,w,hb,Ain,Aout,Aplant,Apath,ratio:Aplant/Aout,gap,Vch,Vv,Vh,Vrem,Vtot:Vch+Vrem,mpl,plPer:mpl/Aplant,M,mg,Awet,cap,reserve:cap/M-1,f,sinks,zmax,draft:sinks?null:zmax-f,subWet:sinks?1:Math.max(0,Ds-f)/Ds,warns};
 }
 
 const fmt=(v,d=2)=>(v==null||!isFinite(v))?"–":v.toFixed(d);
@@ -798,16 +798,16 @@ function openPair(i){
 
 function renderGlobals(){
  const el=document.getElementById("globals");
- const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,150,1],rhoP:[150,2600,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],mgMass:[0,40,1],Vroot:[0,2,0.05],rhoR:[800,1300,10],mgRho:[1025,1600,25],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
+ const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,150,1],rhoP:[150,8000,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],mgMass:[0,40,1],Vroot:[0,2,0.05],rhoR:[800,1300,10],mgRho:[1025,1600,25],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
  const SL=(k,st)=>{const [mn,mx,ss]=RG[k]||[0,10,st];return `<span class="rr"><input type="range" min="${mn}" max="${mx}" step="${ss}" data-g="${k}" value="${g[k]}"><input type="number" step="${st}" data-g="${k}" value="${g[k]}"></span>`;};
  const GC={treeCG:"stab",Cah:"stab",Car:"stab",treeH:"geo",canopyW:"geo",Vp:"geo",Ds:"geo",Vb:"geo",d:"geo",rhoS:"mat",tree:"mat",t:"mat",rhoP:"mat",qDeck:"mat",qLive:"mat",rhoW:"mat",cellPl:"mat",mgMass:"mat",Vroot:"mat",rhoR:"mat",mgRho:"mat",gapMax:"crit",pathMin:"crit"};
  el.innerHTML=`<div class="glegend" style="grid-column:1/-1"><span><i style="background:#3a7bd5"></i>Geometry</span><span><i style="background:#b0651b"></i>Materials &amp; loads</span><span><i style="background:#2d8a3e"></i>Layout criteria</span><span><i style="background:#8a5cc7"></i>Float sizing</span><span><i style="background:#1f7fa8"></i>Stability &amp; motions</span></div>`+G_DEF.map(([k,l,,st])=>`<label class="gc-${GC[k]||"mat"}">${l}${SL(k,st)}</label>`).join("")+
  `<label class="gc-size">Float sizing<select data-g="mode"><option value="vol"${g.mode==="vol"?" selected":""}>Same total buoyant volume for all</option><option value="fb"${g.mode==="fb"?" selected":""}>Size floats to a target freeboard</option><option value="sub"${g.mode==="sub"?" selected":""}>Size floats to a submerged share of the substrate</option></select></label>`+
  (g.mode==="sub"?`<label class="gc-size">Substrate submerged (% of D<sub>s</sub>)${SL("subPct",5)}</label><div class="note" style="align-self:end">→ ${fmt(g.Ds*g.subPct/100)} m submerged, ${fmt(g.Ds*(1-g.subPct/100))} m above water = freeboard ${fmt(g.Ds*(1-g.subPct/100)*1000,0)} mm</div>`:g.mode==="fb"?`<label class="gc-size">Target freeboard (mm)${SL("fbTarget",10)}</label>`:"")+
- `<label class="gc-mat">Float material (sets wall thickness and density)<select data-mat="1"><option value="hdpe"${g.t===6&&g.rhoP===950?" selected":""}>Rotomoulded HDPE (t 6 mm, 950 kg/m³) · sheltered sites</option><option value="conc"${g.t===75&&g.rhoP===2400?" selected":""}>Concrete shell (t 75 mm, 2400 kg/m³) · more exposed sites, longer design life</option><option value="c"${[g.t===6&&g.rhoP===950,g.t===75&&g.rhoP===2400].some(Boolean)?"":" selected"}>Custom or repurposed (set t and density above)</option></select></label>`+
+ `<label class="gc-mat">Float material (sets wall thickness and density)<select data-mat="1"><option value="hdpe"${g.t===6&&g.rhoP===950?" selected":""}>Rotomoulded HDPE (t 6 mm, 950 kg/m³) · sheltered sites</option><option value="conc"${g.t===75&&g.rhoP===2400?" selected":""}>Concrete shell (t 75 mm, 2400 kg/m³) · more exposed sites, longer design life</option><option value="steel"${g.t===6&&g.rhoP===7850?" selected":""}>Steel (t 6 mm, 7850 kg/m³, assumed)</option><option value="alu"${g.t===5&&g.rhoP===2700?" selected":""}>Aluminium (t 5 mm, 2700 kg/m³, assumed)</option><option value="c"${[g.t===6&&g.rhoP===950,g.t===75&&g.rhoP===2400,g.t===6&&g.rhoP===7850,g.t===5&&g.rhoP===2700].some(Boolean)?"":" selected"}>Custom, bamboo, recycled or repurposed (set t and density above)</option></select></label>`+
  `<label class="gc-mat">Marine growth on the floats<select data-mg="1"><option value="0"${g.mgMass===0?" selected":""}>None</option><option value="2"${g.mgMass===2?" selected":""}>Light: biofilm and algae, first months (2 kg/m², assumed)</option><option value="8"${g.mgMass===8?" selected":""}>Moderate: mussels after about 9 months (8 kg/m²; 6.3–9.7 measured, Ruiz Maestre et al. 2026)</option><option value="20"${g.mgMass===20?" selected":""}>Heavy: thick mussel cover after several years (20 kg/m², assumed)</option><option value="c"${[0,2,8,20].includes(g.mgMass)?"":" selected"}>Custom (set the wet mass above)</option></select></label>`+
- `<label class="gc-mat">Count planter shell as plastic<select data-g="shell"><option value="1"${g.shell?" selected":""}>Yes</option><option value="0"${!g.shell?" selected":""}>No</option></select></label>`;
- el.querySelectorAll("[data-mat]").forEach(i=>i.addEventListener("change",e=>{const M={hdpe:[6,950],conc:[75,2400]}[e.target.value];if(M){g.t=M[0];g.rhoP=M[1];renderGlobals();renderResults();}}));
+ `<label class="gc-mat">Count planter shell in float material mass<select data-g="shell"><option value="1"${g.shell?" selected":""}>Yes</option><option value="0"${!g.shell?" selected":""}>No</option></select></label>`;
+ el.querySelectorAll("[data-mat]").forEach(i=>i.addEventListener("change",e=>{const M={hdpe:[6,950],conc:[75,2400],steel:[6,7850],alu:[5,2700]}[e.target.value];if(M){g.t=M[0];g.rhoP=M[1];renderGlobals();renderResults();}}));
  el.querySelectorAll("[data-mg]").forEach(i=>i.addEventListener("change",e=>{if(e.target.value!=="c"){g.mgMass=parseFloat(e.target.value);renderGlobals();renderResults();}}));
  el.querySelectorAll("[data-g]").forEach(i=>i.addEventListener("input",e=>{const k=e.target.dataset.g;el.querySelectorAll(`[data-g="${k}"]`).forEach(x=>{if(x!==e.target&&x.tagName==="INPUT")x.value=e.target.value;});g[k]=k==="shell"?e.target.value==="1":k==="mode"?e.target.value:parseFloat(e.target.value)||0;if(k==="mode"){renderGlobals();}else if(k==="subPct"||k==="Ds"){const n=document.querySelector("#globals .note");if(n)n.textContent=`→ ${fmt(g.Ds*g.subPct/100)} m submerged, ${fmt(g.Ds*(1-g.subPct/100))} m above water = freeboard ${fmt(g.Ds*(1-g.subPct/100)*1000,0)} mm`;}renderResults();}));
 }
@@ -862,11 +862,11 @@ function renderResults(){
    <tr><td>Planting area</td><td>${fmt(r.Aplant)} m²</td></tr>
    <tr><td>Footprint</td><td>${fmt(r.Aout)} m²</td></tr>
    <tr><td>Planting ratio</td><td>${fmt(r.ratio*100,0)}%</td></tr>
-   <tr class="grp mass"><td colspan="2">Volumes, plastic &amp; load${N_("mass")}</td></tr>
+   <tr class="grp mass"><td colspan="2">Volumes, material &amp; load${N_("mass")}</td></tr>
    <tr><td>Chambers V<sub>ch</sub> (vert + horiz)</td><td>${fmt(r.Vch)} m³</td></tr>${r.fc>0?`<tr><td>Substrate / water pockets</td><td>${fmt(r.Vsub)} / ${fmt(r.Vwater)} m³</td></tr><tr><td>Soil-cell plastic</td><td>${fmt(r.mcell,0)} kg</td></tr>`:""}
    <tr><td>${s.rem==="ring"?"Ring":s.rem==="step"?"Stepped float":s.rem==="pair"?"Two floats":"Base"} volume V<sub>rem</sub></td><td>${fmt(r.Vrem)} m³</td></tr>
-   <tr><td>Plastic</td><td>${fmt(r.mpl,0)} kg</td></tr>
-   <tr><td>Plastic per m² planting</td><td>${fmt(r.plPer,1)} kg/m²</td></tr>
+   <tr><td>Float material</td><td>${fmt(r.mpl,0)} kg</td></tr>
+   <tr><td>Float material per m² planting</td><td>${fmt(r.plPer,1)} kg/m²</td></tr>
    ${r.mg>0?`<tr><td>Marine growth (${fmt(r.Awet,1)} m² of submerged float surface)</td><td>${fmt(r.mg,0)} kg</td></tr>`:""}
    <tr><td>Total load M</td><td>${fmt(r.M,0)} kg</td></tr>
    <tr class="grp flo"><td colspan="2">Flotation${N_("flo")}</td></tr>
@@ -886,7 +886,7 @@ function renderResults(){
  const metrics=[
   ["Planting ratio (%)",r=>r.ratio*100,0,true,"#2d8a3e"],
   ["Gap between planters (m)",r=>r.gap,2,false,"#3a7bd5"],
-  ["Plastic per m² planting (kg/m²)",r=>r.plPer,1,false,"#b0651b"],
+  ["Float material per m² planting (kg/m²)",r=>r.plPer,1,false,"#b0651b"],
   ["Reserve buoyancy (%)",r=>r.sinks?0:r.reserve*100,0,true,"#1f7fa8"],
   ["Draft (m)",r=>r.sinks?0:r.draft,2,false,"#5b6f8a"],
   ["Footprint (m²)",r=>r.Aout,2,false,"#8a5cc7"],
@@ -912,7 +912,7 @@ const PX_G=[["Vp","Planter (substrate) volume V_p","m³",0.5,6],["Ds","Substrate
  ["fbTarget","Target freeboard (freeboard sizing)","mm",50,500],["subPct","Substrate submerged, % of D_s (submerged sizing)","%",0,100],
  ["rhoS","Saturated substrate density ρ_s","kg/m³",600,2600],["tree","Above-ground tree mass","kg",0,500],["treeCG","Tree centre of mass above deck","m",0,5],
  ["Cah","Heave added-mass coefficient C_a,h","–",0,2],["Car","Roll/pitch added-inertia coefficient C_a,r","–",0,1],
- ["t","Float wall thickness t","mm",2,150],["rhoP","Float wall material density","kg/m³",150,2600],["qDeck","Decking/frame on paths","kg/m²",0,100],["qLive","Live load on paths","kPa",0,5],
+ ["t","Float wall thickness t","mm",2,150],["rhoP","Float wall material density","kg/m³",150,8000],["qDeck","Decking/frame on paths","kg/m²",0,100],["qLive","Live load on paths","kPa",0,5],
  ["rhoW","Water density","kg/m³",995,1035],["cellPl","Soil cell plastic (% of cell volume)","%",0,20],["mgMass","Marine growth on floats, wet mass","kg/m²",0,40],["Vroot","Root volume below ground","m³",0,2]];
 const PX_O=[["cells","Soil cells (MastaVault), % of planter volume","%",0,90],["wt","Stepped float top width w","m",0.05,0.6],["dt","Stepped float depth (0 = common d)","m",0.6,2.5],["wb","Stepped float bottom width w_b (0 = auto)","m",0.2,1.2],
  ["pwt","Parallel L-float top width","m",0.05,0.8],["pdt","Parallel L-float depth","m",0.6,2.5],["pwb","Parallel L-float bottom width w_b (0 = auto)","m",0.2,1.2],["side","Attached non-buoyant planter width p","m",0,1.5],["sideD","Attached planter depth D_p","m",0.1,1],
@@ -923,7 +923,7 @@ const PY=[
  ["Aplant","Planting area","m²",r=>r.Aplant],["Apath","Float/path area","m²",r=>r.Apath],["Aout","Footprint","m²",r=>r.Aout],
  ["a","Planter inner width a","m",r=>r.a],["b","Outer width b","m",r=>r.b],["w","Float (top) width w","m",r=>r.w],["e","Foot extension e (L/stepped floats)","m",r=>r.e],
  ["Vrem","Float volume V_rem","m³",r=>r.Vrem],["Vch","Buoyancy chamber volume","m³",r=>r.Vch],["Vtot","Total buoyant volume","m³",r=>r.Vtot],["Vsub","Substrate volume","m³",r=>r.Vsub],
- ["mpl","Plastic mass","kg",r=>r.mpl],["plPer","Plastic per m² planting","kg/m²",r=>r.plPer],["msub","Substrate mass","kg",r=>r.msub],["M","Total module mass","kg",r=>r.M],["mg","Marine growth mass","kg",r=>r.mg],
+ ["mpl","Float material mass","kg",r=>r.mpl],["plPer","Float material per m² planting","kg/m²",r=>r.plPer],["msub","Substrate mass","kg",r=>r.msub],["M","Total module mass","kg",r=>r.M],["mg","Marine growth mass","kg",r=>r.mg],
  ["f","Freeboard","mm",r=>r.sinks?null:r.f*1000],["draft","Draft below planter base","m",r=>r.draft],["subWet","Substrate below waterline","%",r=>r.subWet*100],
  ["resKg","Reserve buoyancy","kg",r=>r.cap-r.M],["res","Reserve buoyancy","% of mass",r=>r.reserve*100],
  ["KG","Centre of gravity KG (above keel)","m",r=>r.st&&r.st.KG],["KB","Centre of buoyancy KB (above keel)","m",r=>r.st&&r.st.KB],
@@ -941,7 +941,7 @@ const TT=(t,h)=>`<span class="tti">i<span class="ttx"><b>${h}.</b> ${t}</span></
 const NOTE={
  geo:["Idealised plan geometry: prismatic floats and planter walls, wall thickness ignored in the widths (except the buoyant base). The planter is sized to hold V<sub>p</sub> at depth D<sub>s</sub>, plus any chambers inside it. Connectors, frames, ribs and fixings are not included.","Geometry notes"],
  area:["Planting area = planter inner area minus vertical pipes, plus any attached pots. Footprint is one module's outline and does not include gaps between modules. Paths are counted on the float tops whatever their width.","Area notes"],
- mass:["Plastic = wall area × thickness × density (thin-wall estimate): no ribs, fittings, connectors, frames or ballast. Substrate at constant saturated density. Tree is a point mass. Deck and live loads act on the path area only.","Mass notes"],
+ mass:["Float material = wall area × thickness × density (thin-wall estimate): no ribs, fittings, connectors, frames or ballast. Substrate at constant saturated density. Tree is a point mass. Deck and live loads act on the path area only.","Mass notes"],
  flo:["Hydrostatic, still water. The planter is porous: submerged substrate is buoyed by the water around it. Reserve buoyancy is to deck awash. No waves or overtopping, biofouling, water uptake by floats or long-term creep.","Flotation notes"],
  stab:["Each module is a single, free-floating rigid body (floats, planter, saturated substrate, deck and tree move as one), not connected to neighbours, piles or moorings, and with no flexing between planter and floats. Linear stability (small angles), constant added-mass coefficients, no damping, wind on the canopy, waves or sloshing. Soil-cell water is free-flooding (no mass, no buoyancy). For comparing options, not for predicting motions of a connected or moored installation.","Limitations"],
  forest:["Layout rule of thumb: gap between planters ≤ the set maximum, so canopies and roots can close over the floats. Not an ecological or growth check.","Floating forest"],
