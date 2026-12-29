@@ -370,24 +370,33 @@ const ALL_STEPS = [
     ]
   },
   {
-    id: "material", short: "Float material",
+    id: "material", short: "Float material", multi: true,
     title: "Float material",
-    q: "What are the floats made of?",
+    q: "What are the floats made of? Choose one or more, for example concrete modules on the exposed edge and HDPE inside.",
     why: "Choose by wave exposure and design life. Hexagonal and octagonal modules can be built from certified, off-the-shelf narrow rectangular floats joined around the planter, or from purpose-made moulds for rotomoulded HDPE or cast concrete floats. In the Float calculator, pick the matching float material to set the wall thickness and density.",
     tradeoff: "Weight, durability and certification against cost, plastic use and reuse.",
     options: [
-      { id: "hdpe", label: "Rotomoulded HDPE", sub: "Standard marina floats, off the shelf or from a purpose-made mould.", imgs: [],
+      { id: "hdpe", blockedIf: () => has("site", "moderate") || has("site", "exposed"), blockedIfReason: () => "Not for design wave heights over 0.6 m (Hs, 1-in-50-year event; AS 3962:2020 Table 4.2): use concrete floats.", label: "Rotomoulded HDPE", sub: "Standard marina floats, off the shelf or from a purpose-made mould.", imgs: [],
         gains: ["Light, certified and easy to move", "Off-the-shelf rectangular floats can be joined around any planter shape"],
         costs: ["Plastic; ages under UV", "Light, so moves more in waves"], notes: [] },
       { id: "concrete", label: "Concrete", sub: "Cast concrete floats, often with a foam core, from a purpose-made mould.", imgs: [],
         gains: ["Durable; suits more exposed sites and longer design lives", "Weight damps motion"],
-        costs: ["Needs moulds and lifting equipment", "Much larger floats to carry its own weight"], notes: [] },
-      { id: "lowcostmat", label: "Bamboo or recycled", sub: "Bamboo, timber or recycled floats for low-cost community structures.", imgs: [],
+        costs: ["Needs moulds and lifting equipment", "Much larger floats to carry its own weight"], notes: [["rule", "Use concrete floats where the design wave height is over 0.6 m: the 1-in-50-year significant wave height limit for a good marina wave climate (head seas over 2 s; [AS 3962:2020 Table 4.2](https://store.standards.org.au/product/as-3962-2020)). Above it, AS 3962 requires wave attenuation."]] },
+      { id: "lowcostmat", blockedIf: () => has("site", "moderate") || has("site", "exposed"), blockedIfReason: () => "Not for design wave heights over 0.6 m (Hs, 1-in-50-year event; AS 3962:2020 Table 4.2): too weak and short-lived. Use concrete floats.", label: "Bamboo or recycled", sub: "Bamboo, timber or recycled floats for low-cost community structures.", imgs: [],
         gains: ["Cheap and local", "Low embodied plastic"],
         costs: ["Short, uncertain life", "No certification"], notes: [] },
-      { id: "repurposed", label: "Repurposed hulls", sub: "For example a boat wreck, an old wind-turbine blade or an aircraft fuselage.", imgs: [],
+      { id: "repurposed", blockedIf: () => has("site", "moderate") || has("site", "exposed"), blockedIfReason: () => "Not for design wave heights over 0.6 m (Hs, 1-in-50-year event; AS 3962:2020 Table 4.2): use concrete floats.", label: "Repurposed hulls", sub: "For example a boat wreck, an old wind-turbine blade or an aircraft fuselage.", imgs: [],
         gains: ["Reuses waste", "Draws attention to the project"],
-        costs: ["Case-by-case checks of watertightness, strength and contaminants (antifouling paint, fuel residues, fibre shedding)", "No certification; one-off designs"], notes: [] }
+        costs: ["Case-by-case checks of watertightness, strength and contaminants (antifouling paint, fuel residues, fibre shedding)", "No certification; one-off designs"], notes: [] },
+      { id: "steel", label: "Steel", sub: "Welded steel pontoon hulls, coated and protected against corrosion.", imgs: [],
+        gains: ["Strong and stiff; suits more exposed sites", "Can be fabricated and repaired by local shipyards"],
+        costs: ["Corrodes: needs coatings, anodes and regular maintenance", "Heavy, so larger floats are needed"], notes: [] },
+      { id: "alu", label: "Aluminium", sub: "Marine-grade aluminium pontoon hulls.", imgs: [],
+        gains: ["Light and strong; good corrosion resistance in seawater", "Long design life"],
+        costs: ["Expensive", "Must be isolated from steel and other metals to avoid galvanic corrosion"], notes: [] },
+      { id: "othermat", label: "Other", sub: "Another float material.", imgs: [],
+        gains: ["Can suit local materials and skills"],
+        costs: ["Not covered by this guide: check its strength, durability and certification separately"], notes: [] }
     ]
   },
   {
@@ -656,9 +665,9 @@ const ALL_STEPS = [
     ]
   },
   {
-    id: "connect", short: "Module connections",
+    id: "connect", short: "Module connections", multi: true,
     title: "Module connections",
-    q: "How are neighbouring modules joined?",
+    q: "How are neighbouring modules joined? Choose one or more.",
     why: "Modules can be joined through the floats or above them. Joining above the floats leaves the float shape free.",
     tradeoff: "Joint strength and simplicity against freedom of float shape and access to the floats.",
     options: [
@@ -670,7 +679,10 @@ const ALL_STEPS = [
         costs: ["Extra frame material, mass and cost", "Frame must resist corrosion and fatigue"], notes: [] },
       { id: "deck", label: "Deck connects the modules", sub: "The deck or path layer above the floats spans the joints.", imgs: [],
         gains: ["Joints and walking surface in one", "Curves can be laid in the deck over regular floats"],
-        costs: ["Only where there is a deck or path", "Deck fixings carry the connection loads"], notes: [] }
+        costs: ["Only where there is a deck or path", "Deck fixings carry the connection loads"], notes: [] },
+      { id: "otherconn", label: "Other", sub: "Another way of joining the modules, for example ropes, chains or hinged links.", imgs: [],
+        gains: ["Can suit local materials and skills"],
+        costs: ["Not covered by this guide: check its strength and wear separately"], notes: [] }
     ]
   },
   {
@@ -707,7 +719,7 @@ let imgIndex = 0, calcView = 0, calcVar = 0, calcShow = null;
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const TERMS = /(mangroves[–-]path[–-]mangroves|path[–-]mangroves[–-]path|floating forest)/gi;
-const fmt = s => esc(s).replace(TERMS, m => `<b>"${m}"</b>`);
+const fmt = s => esc(s).replace(TERMS, m => `<b>"${m}"</b>`).replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
 const qt = s => String(s).replace(TERMS, m => `"${m}"`);
 const tagHtml = t => `<span class="tag t-${t}">${TAGS[t]}</span>`;
 const sel = id => answers[id];
