@@ -349,6 +349,48 @@ const ALL_STEPS = [
     ]
   },
   {
+    id: "site", short: "Site – wave exposure",
+    title: "Site – wave exposure",
+    q: "What is the site exposure?",
+    why: "MICI is a sheltered-water system. Wave categories follow Table 1 of the MICI framework paper.",
+    tradeoff: "Exposure against float material, module length and mooring effort.",
+    options: [
+      { id: "sydney", label: "Sheltered, outside the cyclone belt", sub: "Waves under 0.5–1.0 m, for example Sydney harbours.", imgs: [],
+        gains: ["Rotomoulded HDPE floats suit sheltered sites", "Lighter connections and mooring"],
+        costs: ["Still design for extreme events such as East Coast Lows", "Boat wake may govern over wind waves"], notes: [["rule", "Manly Lagoon survived an East Coast Low, but it is an ecological trial, not structural validation."]] },
+      { id: "fiji", label: "Sheltered, cyclone region", sub: "For example Suva or Levuka.", imgs: [],
+        gains: ["Small waves keep wave loads modest"],
+        costs: ["Cyclonic wind (about 46–52 m/s for Fiji, AS/NZS 1170.2) becomes the critical case", "Canopy wind load grows with planting share and tree age, so forest layouts are hit hardest", "Survival strategy needed: ride it out or remove and shelter"], notes: [["rule", "Low fetch alone is not a sufficient suitability test."], ["open", "Mooring under cyclonic loading."]] },
+      { id: "moderate", label: "Moderate exposure", sub: "Waves under 1.5 m, behind reefs or breakwaters.", imgs: [],
+        gains: ["Larger range of possible sites"],
+        costs: ["Concrete floats suit exposed sites better than HDPE", "Long rigid runs see bending from waves of similar length", "Engineered mooring and connections from the outset"], notes: [] },
+      { id: "exposed", label: "Exposed: waves over 1.5 m", sub: "Open coast.", imgs: [],
+        gains: ["None for MICI"],
+        costs: ["Outside the MICI envelope: shelter the site first or choose another"], notes: [["rule", "Long pontoons are incompatible with open-ocean exposure because of the length-to-wavelength bending problem."]] }
+    ]
+  },
+  {
+    id: "material", short: "Float material",
+    title: "Float material",
+    q: "What are the floats made of?",
+    why: "Choose by wave exposure and design life. Hexagonal and octagonal modules can be built from certified, off-the-shelf narrow rectangular floats joined around the planter, or from purpose-made moulds for rotomoulded HDPE or cast concrete floats. In the Float calculator, pick the matching float material to set the wall thickness and density.",
+    tradeoff: "Weight, durability and certification against cost, plastic use and reuse.",
+    options: [
+      { id: "hdpe", label: "Rotomoulded HDPE", sub: "Standard marina floats, off the shelf or from a purpose-made mould.", imgs: [],
+        gains: ["Light, certified and easy to move", "Off-the-shelf rectangular floats can be joined around any planter shape"],
+        costs: ["Plastic; ages under UV", "Light, so moves more in waves"], notes: [] },
+      { id: "concrete", label: "Concrete", sub: "Cast concrete floats, often with a foam core, from a purpose-made mould.", imgs: [],
+        gains: ["Durable; suits more exposed sites and longer design lives", "Weight damps motion"],
+        costs: ["Needs moulds and lifting equipment", "Much larger floats to carry its own weight"], notes: [] },
+      { id: "lowcostmat", label: "Bamboo or recycled", sub: "Bamboo, timber or recycled floats for low-cost community structures.", imgs: [],
+        gains: ["Cheap and local", "Low embodied plastic"],
+        costs: ["Short, uncertain life", "No certification"], notes: [] },
+      { id: "repurposed", label: "Repurposed hulls", sub: "For example a boat wreck, an old wind-turbine blade or an aircraft fuselage.", imgs: [],
+        gains: ["Reuses waste", "Draws attention to the project"],
+        costs: ["Case-by-case checks of watertightness, strength and contaminants (antifouling paint, fuel residues, fibre shedding)", "No certification; one-off designs"], notes: [] }
+    ]
+  },
+  {
     id: "ratio", short: "Float shape",
     ctx: [{
       when: () => has("config", "linear") && has("jettyLayout", "mpm") && has("jettyShape", "curved"),
@@ -490,21 +532,21 @@ const ALL_STEPS = [
     ]
   },
   {
-    id: "connect", short: "Module connections",
-    title: "Module connections",
-    q: "How are neighbouring modules joined?",
-    why: "Modules can be joined through the floats or above them. Joining above the floats leaves the float shape free.",
-    tradeoff: "Joint strength and simplicity against freedom of float shape and access to the floats.",
+    id: "shape", short: "Module shape", when: () => !fixedShape(),
+    title: "Module shape",
+    q: "Which module shape?",
+    why: "Rectangular, hexagonal and octagonal are the viable shapes for modularity, simple hydrostatics and rotomoulding.",
+    tradeoff: "Simple connections against layout freedom and even buoyancy.",
     options: [
-      { id: "spigot", label: "Spigot connectors between floats", sub: "Whole faces of neighbouring floats meet and overlap.", imgs: [],
-        gains: ["Structurally better than joints at corners or along short wedge faces", "Standard marina hardware"],
-        costs: ["Works best with square and hexagonal floats; octagonal floats meet a neighbour on only four of eight faces", "Curved or wedge floats need special connectors"], notes: [] },
-      { id: "frame", label: "Frame bolted on top of the floats", sub: "An aluminium or steel frame links the modules above the floats.", imgs: [],
-        gains: ["Any float shape can be used", "Floats can be swapped without breaking the joints"],
-        costs: ["Extra frame material, mass and cost", "Frame must resist corrosion and fatigue"], notes: [] },
-      { id: "deck", label: "Deck connects the modules", sub: "The deck or path layer above the floats spans the joints.", imgs: [],
-        gains: ["Joints and walking surface in one", "Curves can be laid in the deck over regular floats"],
-        costs: ["Only where there is a deck or path", "Deck fixings carry the connection loads"], notes: [] }
+      { id: "rect", blockedIf: () => !!fixedShape() && fixedShape() !== "rect", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Square or rectangular", sub: "The MDS 2 m × 2 m planter.", imgs: ["mdsWide"],
+        gains: ["Simplest connections and fabrication", "Straight walkways and grids", "Fits the existing MDS connector system"],
+        costs: ["Buoyancy concentrated along two edges", "Curves only through the deck layer"], notes: [] },
+      { id: "hex", blockedIf: () => !!fixedShape() && fixedShape() !== "hex", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Hexagonal", sub: "Self-buoyant module, walls on all sides.", imgs: ["hex"],
+        gains: ["Tessellates in two directions without infill, which suits forests", "Buoyancy spread around the whole perimeter", "Natural curves for promenades"],
+        costs: ["Six connection faces to detail and maintain", "Zig-zag edges along straight paths"], notes: [] },
+      { id: "oct", blockedIf: () => !!fixedShape() && fixedShape() !== "oct", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Octagonal", sub: "Planters with deck or square infill between.", imgs: ["octMature", "resort"],
+        gains: ["Infill spaces become decks, nodes or pools", "Strong eco-resort look"],
+        costs: ["Does not tessellate alone: needs a second infill module type", "Two moulds or fabrications"], notes: [] }
     ]
   },
   {
@@ -596,45 +638,6 @@ const ALL_STEPS = [
     ]
   },
   {
-    id: "shape", short: "Module shape", when: () => !fixedShape(),
-    title: "Module shape",
-    q: "Which module shape?",
-    why: "Rectangular, hexagonal and octagonal are the viable shapes for modularity, simple hydrostatics and rotomoulding.",
-    tradeoff: "Simple connections against layout freedom and even buoyancy.",
-    options: [
-      { id: "rect", blockedIf: () => !!fixedShape() && fixedShape() !== "rect", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Square or rectangular", sub: "The MDS 2 m × 2 m planter.", imgs: ["mdsWide"],
-        gains: ["Simplest connections and fabrication", "Straight walkways and grids", "Fits the existing MDS connector system"],
-        costs: ["Buoyancy concentrated along two edges", "Curves only through the deck layer"], notes: [] },
-      { id: "hex", blockedIf: () => !!fixedShape() && fixedShape() !== "hex", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Hexagonal", sub: "Self-buoyant module, walls on all sides.", imgs: ["hex"],
-        gains: ["Tessellates in two directions without infill, which suits forests", "Buoyancy spread around the whole perimeter", "Natural curves for promenades"],
-        costs: ["Six connection faces to detail and maintain", "Zig-zag edges along straight paths"], notes: [] },
-      { id: "oct", blockedIf: () => !!fixedShape() && fixedShape() !== "oct", blockedIfReason: () => `Fixed by your float shape: ${SHAPE_NAME[fixedShape()]} module.`, label: "Octagonal", sub: "Planters with deck or square infill between.", imgs: ["octMature", "resort"],
-        gains: ["Infill spaces become decks, nodes or pools", "Strong eco-resort look"],
-        costs: ["Does not tessellate alone: needs a second infill module type", "Two moulds or fabrications"], notes: [] }
-    ]
-  },
-  {
-    id: "site", short: "Site – wave exposure",
-    title: "Site – wave exposure",
-    q: "What is the site exposure?",
-    why: "MICI is a sheltered-water system. Wave categories follow Table 1 of the MICI framework paper.",
-    tradeoff: "Exposure against float material, module length and mooring effort.",
-    options: [
-      { id: "sydney", label: "Sheltered, outside the cyclone belt", sub: "Waves under 0.5–1.0 m, for example Sydney harbours.", imgs: [],
-        gains: ["Rotomoulded HDPE floats suit sheltered sites", "Lighter connections and mooring"],
-        costs: ["Still design for extreme events such as East Coast Lows", "Boat wake may govern over wind waves"], notes: [["rule", "Manly Lagoon survived an East Coast Low, but it is an ecological trial, not structural validation."]] },
-      { id: "fiji", label: "Sheltered, cyclone region", sub: "For example Suva or Levuka.", imgs: [],
-        gains: ["Small waves keep wave loads modest"],
-        costs: ["Cyclonic wind (about 46–52 m/s for Fiji, AS/NZS 1170.2) becomes the critical case", "Canopy wind load grows with planting share and tree age, so forest layouts are hit hardest", "Survival strategy needed: ride it out or remove and shelter"], notes: [["rule", "Low fetch alone is not a sufficient suitability test."], ["open", "Mooring under cyclonic loading."]] },
-      { id: "moderate", label: "Moderate exposure", sub: "Waves under 1.5 m, behind reefs or breakwaters.", imgs: [],
-        gains: ["Larger range of possible sites"],
-        costs: ["Concrete floats suit exposed sites better than HDPE", "Long rigid runs see bending from waves of similar length", "Engineered mooring and connections from the outset"], notes: [] },
-      { id: "exposed", label: "Exposed: waves over 1.5 m", sub: "Open coast.", imgs: [],
-        gains: ["None for MICI"],
-        costs: ["Outside the MICI envelope: shelter the site first or choose another"], notes: [["rule", "Long pontoons are incompatible with open-ocean exposure because of the length-to-wavelength bending problem."]] }
-    ]
-  },
-  {
     id: "depth", short: "Site – depth",
     title: "Site – depth",
     q: "What is the water depth at the site?",
@@ -650,6 +653,24 @@ const ALL_STEPS = [
       { id: "deep", label: "Deep: about 5–20 m", sub: "Outer harbours, behind reefs, deeper bays.", imgs: [],
         gains: ["No grounding risk", "Suits fully floating structures"],
         costs: ["Piles become long and expensive; catenary or taut moorings usually preferred", "Longer chains and a larger swing circle", "Installation needs a work boat and divers"], notes: [] }
+    ]
+  },
+  {
+    id: "connect", short: "Module connections",
+    title: "Module connections",
+    q: "How are neighbouring modules joined?",
+    why: "Modules can be joined through the floats or above them. Joining above the floats leaves the float shape free.",
+    tradeoff: "Joint strength and simplicity against freedom of float shape and access to the floats.",
+    options: [
+      { id: "spigot", label: "Spigot connectors between floats", sub: "Whole faces of neighbouring floats meet and overlap.", imgs: [],
+        gains: ["Structurally better than joints at corners or along short wedge faces", "Standard marina hardware"],
+        costs: ["Works best with square and hexagonal floats; octagonal floats meet a neighbour on only four of eight faces", "Curved or wedge floats need special connectors"], notes: [] },
+      { id: "frame", label: "Frame bolted on top of the floats", sub: "An aluminium or steel frame links the modules above the floats.", imgs: [],
+        gains: ["Any float shape can be used", "Floats can be swapped without breaking the joints"],
+        costs: ["Extra frame material, mass and cost", "Frame must resist corrosion and fatigue"], notes: [] },
+      { id: "deck", label: "Deck connects the modules", sub: "The deck or path layer above the floats spans the joints.", imgs: [],
+        gains: ["Joints and walking surface in one", "Curves can be laid in the deck over regular floats"],
+        costs: ["Only where there is a deck or path", "Deck fixings carry the connection loads"], notes: [] }
     ]
   },
   {
