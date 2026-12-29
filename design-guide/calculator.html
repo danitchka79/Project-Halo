@@ -237,6 +237,8 @@ button.add{font:inherit;padding:8px 12px;border-radius:8px;border:1px dashed var
 <div class="eq">V<sub>disp</sub>(f) = Σ prisms A<sub>i</sub> · max(0, z<sub>bot,i</sub> − max(z<sub>top,i</sub>, f)) + V<sub>p</sub> · max(0, D<sub>s</sub> − f)/D<sub>s</sub> + Σ L<sub>i</sub> · A<sub>seg</sub>(f)</div>
 <div class="eq">Submerged pipe segment (radius r, centre depth z<sub>c</sub>, h = z<sub>c</sub> + r − f): A<sub>seg</sub> = r² cos⁻¹((r − h)/r) − (r − h)√(2rh − h²)</div>
 <p class="note">f = depth of the waterline below the deck / substrate surface (freeboard), solved by bisection. Depths are measured downward from the deck. Ring floats span 0…d, vertical pipes 0…L<sub>v</sub>, substrate 0…D<sub>s</sub>, horizontal pipes lie on the planter floor, and the buoyant base spans D<sub>s</sub>…D<sub>s</sub>+h<sub>b</sub>. The planter is treated as porous: submerged substrate is buoyed by the water around it. Reserve buoyancy = ρ<sub>w</sub>V<sub>disp</sub>(0)/M − 1.</p>
+<div class="eq">m<sub>mg</sub> = q<sub>mg</sub> · A<sub>wet</sub>(f), &nbsp; net load in water = m<sub>mg</sub> (1 − ρ<sub>w</sub>/ρ<sub>mg</sub>)</div>
+<p class="note"><b>Marine growth.</b> q<sub>mg</sub> is the wet mass of growth per m² of submerged float surface (bottoms and wetted sides of the floats, stepped feet and buoyant base); A<sub>wet</sub>(f) is that surface below the waterline, so f is solved with the growth included. Growth on connectors, pipes inside the planter, mooring lines and the root zone is not included. Presets: none; light, 2 kg/m² (assumed, biofilm and algae in the first months); moderate, 8 kg/m² (6.3–9.7 kg/m² measured on a concrete floating breakwater after nine months, Ruiz Maestre et al. 2026); heavy, 20 kg/m² (assumed, thick mussel cover after several years). Growth density ρ<sub>mg</sub> = 1325 kg/m³ by default (DNV-RP-C205). Growth also adds mass for the stability and period estimates, placed at mid-depth of the submerged float. Drag and wave loads from growth are not modelled.</p>
 </section>
 </main>
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(10,25,20,.55);z-index:10;align-items:center;justify-content:center;padding:20px">
@@ -273,6 +275,8 @@ const G_DEF=[
  ["gapMax","Floating forest: max gap between planters (m)",1.2,0.1],
  ["pathMin","&quot;Mangroves–path–mangroves&quot;: min float path width (m) · AS 3962: fingers 0.9, walkways 1.5",0.9,0.1],
  ["cellPl","Soil cell plastic (% of cell volume)",5,1],
+ ["mgMass","Marine growth on submerged float surfaces, wet mass (kg/m²) · 0 = none",0,1],
+ ["mgRho","Marine growth density (kg/m³)",1325,25],
 ];
 const g={};G_DEF.forEach(([k,,v])=>g[k]=v);g.shell=false;g.mode="vol";g.fbTarget=240;g.subPct=90;
 const effDs=()=>g.Ds;
@@ -382,8 +386,17 @@ function compute(s0){
   if(step){V+=(k*b*b-Ain)*Math.max(0,Ds-Math.max(0,f));V+=(k*b*b-k*ai*ai)*Math.max(0,dS-Math.max(Ds,f));}
   return V;};
  const zmax=Math.max((s.rem==="ring"||(pair&&!pL))?g.d:0,(step||pL)?dS:0,Ds,s.rem==="base"?Ds+hb:0);
- const cap=g.rhoW*disp(0); let f=null,sinks=cap<M;
- if(!sinks){let lo=0,hi=zmax;for(let i=0;i<80;i++){const m=(lo+hi)/2; if(g.rhoW*disp(m)>M) lo=m; else hi=m;} f=(lo+hi)/2;}
+ const Awet=f=>{const z=x=>Math.max(0,x-Math.max(0,f)),zf=Math.max(0,dS-Math.max(Ds,f));let A=0;
+  if(s.rem==="ring"&&w>0) A+=(Aout-Ain)+(c*b+c*a)*z(g.d);
+  if(pair&&!pL&&w>0) A+=2*(w*L+2*(w+L)*z(g.d));
+  if(pL) A+=2*((w+e)*L+L*z(dS)+L*z(Ds)+L*zf+(f<Ds?e*L:0)+2*(w*z(Ds)+(w+e)*zf));
+  if(step) A+=(k*b*b-k*ai*ai)+c*b*z(dS)+c*a*z(Ds)+c*ai*zf+(f<Ds?Ain-k*ai*ai:0);
+  if(s.rem==="base"&&hb>0) A+=Ain+c*a*Math.max(0,Ds+hb-Math.max(Ds,f));
+  return A;};
+ const mgOf=f=>g.mgMass*Awet(f), mgNet=f=>mgOf(f)*Math.max(0,1-g.rhoW/Math.max(1,g.mgRho));
+ const cap0=g.rhoW*disp(0); let f=null,sinks=cap0<M+mgNet(0);
+ if(!sinks){let lo=0,hi=zmax;for(let i=0;i<80;i++){const m=(lo+hi)/2; if(g.rhoW*disp(m)>M+mgNet(m)) lo=m; else hi=m;} f=(lo+hi)/2;}
+ const mg=mgOf(sinks?0:f), Mt=M+mg, cap=cap0+g.rhoW*mg/Math.max(1,g.mgRho);
  let st=null;
  if(!sinks){
   const n_=N[s.shape],Ip=x=>{const R_=x/(2*Math.cos(Math.PI/n_)),sd=x*Math.tan(Math.PI/n_);return k*x*x*(6*R_*R_-sd*sd)/24;};
@@ -409,14 +422,15 @@ function compute(s0){
   const subK=pair?{kr:a*a/12,kp:L*L/12}:{kr:Ip(a)/Ain,kp:Ip(a)/Ain};
   const ms=[[g.rhoS*Vsub,Ds/2,subK.kr,subK.kp],[g.tree,-g.treeCG,0,0],[mpl,flt.z,flt.kr,flt.kp],[mdeck+mlive,0,flt.kr,flt.kp]];
   if(wp) ms.push([g.rhoS*Vside,Dp/2,(a/2+w+wp/2)**2+wp*wp/12,pl*pl/12]);
-  const zG=ms.reduce((t,m)=>t+m[0]*m[1],0)/M;
+  if(mg>0) ms.push([mg,(f+zmax)/2,flt.kr,flt.kp]);
+  const zG=ms.reduce((t,m)=>t+m[0]*m[1],0)/Mt;
   const IGr=ms.reduce((t,m)=>t+m[0]*(m[2]+(m[1]-zG)**2),0),IGp=ms.reduce((t,m)=>t+m[0]*(m[3]+(m[1]-zG)**2),0);
   const BMr=Iwr/Vd,BMp=Iwp/Vd,GMr=zG-zB+BMr,GMp=zG-zB+BMp,gg=9.81;
-  const Th=Awp>0?2*Math.PI*Math.sqrt(M*(1+g.Cah)/(g.rhoW*gg*Awp)):null;
-  const Tr=GMr>0?2*Math.PI*Math.sqrt(IGr*(1+g.Car)/(M*gg*GMr)):null,Tp=GMp>0?2*Math.PI*Math.sqrt(IGp*(1+g.Car)/(M*gg*GMp)):null;
+  const Th=Awp>0?2*Math.PI*Math.sqrt(Mt*(1+g.Cah)/(g.rhoW*gg*Awp)):null;
+  const Tr=GMr>0?2*Math.PI*Math.sqrt(IGr*(1+g.Car)/(Mt*gg*GMr)):null,Tp=GMp>0?2*Math.PI*Math.sqrt(IGp*(1+g.Car)/(Mt*gg*GMp)):null;
   st={KG:zmax-zG,KB:zmax-zB,zG,zB,BMr,BMp,GMr,GMp,Awp,Th,Tr,Tp,Vd};
  }
- return {st,hf,e,ai,Vact,stepMsg,b,w,hb,Aout,Aplant,Apath,gap,mpl,msub,M,cap,f,sinks,zmax};
+ return {st,hf,e,ai,Vact,stepMsg,b,w,hb,Aout,Aplant,Apath,gap,mpl,msub,M:Mt,mg,Awet:Awet(sinks?0:f),cap,f,sinks,zmax};
  };
  let Vrem;
  if(g.mode==="fb"||g.mode==="sub"){
@@ -429,14 +443,14 @@ function compute(s0){
  }
  const q=run(Vrem);
  if(s.rem==="step"||(s.rem==="pair"&&s.pwt>0)){Vrem=q.Vact;if(q.stepMsg)warns.push(q.stepMsg);warns.push("Stepped float: only the narrow top of the floats cuts the waterline, so the module is less stiff in heave and roll. Check stability (GM).");}
- const {st,hf,e,ai,b,w,hb,Aout,Aplant,Apath,gap,mpl,msub,M,cap,f,sinks,zmax}=q;
+ const {st,hf,e,ai,b,w,hb,Aout,Aplant,Apath,gap,mpl,msub,M,mg,Awet,cap,f,sinks,zmax}=q;
  if(!sinks && Math.max(0,Ds-f)/Ds<0.3 && fc<1) warns.push("Less than 30% of the substrate is below the waterline: roots get little tidal wetting. Reduce the buoyant volume (or add load) to sit lower.");
  const Lfl=pair?L:(s.rem==="ring"||s.rem==="step")?c*(a+b)/2:0;
  if(s.nv>0&&s.nh>0){const vr=vRows(s,{a,L,rem:s.rem});if(vr.overflow)warns.push(`Only ${vr.cap} vertical pipes fit between the horizontal pipes; the rest would hit them.`);}
  const tn=Math.tan(Math.PI/N[s.shape]),sa=pair?a:a*tn,sb=pair?b:b*tn;
  if(st&&st.GMr<=0) warns.push("Negative metacentric height (GM ≤ 0): the module is unstable in roll.");
  if(st&&pair&&st.GMp<=0) warns.push("Negative pitch GM for a single module: it relies on being connected end-to-end to neighbouring modules (or a longer float length L).");
- return {st,wp,Dp,hf,e,ai,sa,sb,L,Lfl,Vsub,msub,fc,Vcellpl,Vwater,mcell:Vcellpl*g.rhoP,a,b,w,hb,Ain,Aout,Aplant,Apath,ratio:Aplant/Aout,gap,Vch,Vv,Vh,Vrem,Vtot:Vch+Vrem,mpl,plPer:mpl/Aplant,M,cap,reserve:cap/M-1,f,sinks,zmax,draft:sinks?null:zmax-f,subWet:sinks?1:Math.max(0,Ds-f)/Ds,warns};
+ return {st,wp,Dp,hf,e,ai,sa,sb,L,Lfl,Vsub,msub,fc,Vcellpl,Vwater,mcell:Vcellpl*g.rhoP,a,b,w,hb,Ain,Aout,Aplant,Apath,ratio:Aplant/Aout,gap,Vch,Vv,Vh,Vrem,Vtot:Vch+Vrem,mpl,plPer:mpl/Aplant,M,mg,Awet,cap,reserve:cap/M-1,f,sinks,zmax,draft:sinks?null:zmax-f,subWet:sinks?1:Math.max(0,Ds-f)/Ds,warns};
 }
 
 const fmt=(v,d=2)=>(v==null||!isFinite(v))?"–":v.toFixed(d);
@@ -772,13 +786,15 @@ function openPair(i){
 
 function renderGlobals(){
  const el=document.getElementById("globals");
- const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,15,1],rhoP:[900,1500,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
+ const RG={treeCG:[0,5,0.1],Cah:[0,2,0.1],Car:[0,1,0.05],treeH:[1,12,0.5],canopyW:[0.5,8,0.25],Vp:[0.5,6,0.1],Ds:[0.2,1.5,0.05],Vb:[0.5,10,0.1],d:[0.3,2.5,0.05],rhoS:[600,2600,50],tree:[0,500,10],t:[2,15,1],rhoP:[900,1500,10],qDeck:[0,100,5],qLive:[0,5,0.5],rhoW:[1000,1030,1],mgMass:[0,40,1],mgRho:[1025,1600,25],gapMax:[0,3,0.1],pathMin:[0,3,0.1],cellPl:[1,20,1],fbTarget:[0,800,10],subPct:[0,100,5]};
  const SL=(k,st)=>{const [mn,mx,ss]=RG[k]||[0,10,st];return `<span class="rr"><input type="range" min="${mn}" max="${mx}" step="${ss}" data-g="${k}" value="${g[k]}"><input type="number" step="${st}" data-g="${k}" value="${g[k]}"></span>`;};
- const GC={treeCG:"stab",Cah:"stab",Car:"stab",treeH:"geo",canopyW:"geo",Vp:"geo",Ds:"geo",Vb:"geo",d:"geo",rhoS:"mat",tree:"mat",t:"mat",rhoP:"mat",qDeck:"mat",qLive:"mat",rhoW:"mat",cellPl:"mat",gapMax:"crit",pathMin:"crit"};
+ const GC={treeCG:"stab",Cah:"stab",Car:"stab",treeH:"geo",canopyW:"geo",Vp:"geo",Ds:"geo",Vb:"geo",d:"geo",rhoS:"mat",tree:"mat",t:"mat",rhoP:"mat",qDeck:"mat",qLive:"mat",rhoW:"mat",cellPl:"mat",mgMass:"mat",mgRho:"mat",gapMax:"crit",pathMin:"crit"};
  el.innerHTML=`<div class="glegend" style="grid-column:1/-1"><span><i style="background:#3a7bd5"></i>Geometry</span><span><i style="background:#b0651b"></i>Materials &amp; loads</span><span><i style="background:#2d8a3e"></i>Layout criteria</span><span><i style="background:#8a5cc7"></i>Float sizing</span><span><i style="background:#1f7fa8"></i>Stability &amp; motions</span></div>`+G_DEF.map(([k,l,,st])=>`<label class="gc-${GC[k]||"mat"}">${l}${SL(k,st)}</label>`).join("")+
  `<label class="gc-size">Float sizing<select data-g="mode"><option value="vol"${g.mode==="vol"?" selected":""}>Same total buoyant volume for all</option><option value="fb"${g.mode==="fb"?" selected":""}>Size floats to a target freeboard</option><option value="sub"${g.mode==="sub"?" selected":""}>Size floats to a submerged share of the substrate</option></select></label>`+
  (g.mode==="sub"?`<label class="gc-size">Substrate submerged (% of D<sub>s</sub>)${SL("subPct",5)}</label><div class="note" style="align-self:end">→ ${fmt(g.Ds*g.subPct/100)} m submerged, ${fmt(g.Ds*(1-g.subPct/100))} m above water = freeboard ${fmt(g.Ds*(1-g.subPct/100)*1000,0)} mm</div>`:g.mode==="fb"?`<label class="gc-size">Target freeboard (mm)${SL("fbTarget",10)}</label>`:"")+
+ `<label class="gc-mat">Marine growth on the floats<select data-mg="1"><option value="0"${g.mgMass===0?" selected":""}>None</option><option value="2"${g.mgMass===2?" selected":""}>Light: biofilm and algae, first months (2 kg/m², assumed)</option><option value="8"${g.mgMass===8?" selected":""}>Moderate: mussels after about 9 months (8 kg/m²; 6.3–9.7 measured, Ruiz Maestre et al. 2026)</option><option value="20"${g.mgMass===20?" selected":""}>Heavy: thick mussel cover after several years (20 kg/m², assumed)</option><option value="c"${[0,2,8,20].includes(g.mgMass)?"":" selected"}>Custom (set the wet mass above)</option></select></label>`+
  `<label class="gc-mat">Count planter shell as plastic<select data-g="shell"><option value="1"${g.shell?" selected":""}>Yes</option><option value="0"${!g.shell?" selected":""}>No</option></select></label>`;
+ el.querySelectorAll("[data-mg]").forEach(i=>i.addEventListener("change",e=>{if(e.target.value!=="c"){g.mgMass=parseFloat(e.target.value);renderGlobals();renderResults();}}));
  el.querySelectorAll("[data-g]").forEach(i=>i.addEventListener("input",e=>{const k=e.target.dataset.g;el.querySelectorAll(`[data-g="${k}"]`).forEach(x=>{if(x!==e.target&&x.tagName==="INPUT")x.value=e.target.value;});g[k]=k==="shell"?e.target.value==="1":k==="mode"?e.target.value:parseFloat(e.target.value)||0;if(k==="mode"){renderGlobals();}else if(k==="subPct"||k==="Ds"){const n=document.querySelector("#globals .note");if(n)n.textContent=`→ ${fmt(g.Ds*g.subPct/100)} m submerged, ${fmt(g.Ds*(1-g.subPct/100))} m above water = freeboard ${fmt(g.Ds*(1-g.subPct/100)*1000,0)} mm`;}renderResults();}));
 }
 
@@ -837,6 +853,7 @@ function renderResults(){
    <tr><td>${s.rem==="ring"?"Ring":s.rem==="step"?"Stepped float":s.rem==="pair"?"Two floats":"Base"} volume V<sub>rem</sub></td><td>${fmt(r.Vrem)} m³</td></tr>
    <tr><td>Plastic</td><td>${fmt(r.mpl,0)} kg</td></tr>
    <tr><td>Plastic per m² planting</td><td>${fmt(r.plPer,1)} kg/m²</td></tr>
+   ${r.mg>0?`<tr><td>Marine growth (${fmt(r.Awet,1)} m² of submerged float surface)</td><td>${fmt(r.mg,0)} kg</td></tr>`:""}
    <tr><td>Total load M</td><td>${fmt(r.M,0)} kg</td></tr>
    <tr class="grp flo"><td colspan="2">Flotation${N_("flo")}</td></tr>
    <tr><td>Reserve buoyancy (extra load to deck awash)</td><td>${r.sinks?"–":fmt(r.cap-r.M,0)+" kg ("+fmt(r.reserve*100,0)+"%)"}</td></tr>
@@ -882,7 +899,7 @@ const PX_G=[["Vp","Planter (substrate) volume V_p","m³",0.5,6],["Ds","Substrate
  ["rhoS","Saturated substrate density ρ_s","kg/m³",600,2600],["tree","Tree mass above water","kg",0,500],["treeCG","Tree centre of mass above deck","m",0,5],
  ["Cah","Heave added-mass coefficient C_a,h","–",0,2],["Car","Roll/pitch added-inertia coefficient C_a,r","–",0,1],
  ["t","Plastic wall thickness t","mm",2,15],["rhoP","Plastic density","kg/m³",900,1500],["qDeck","Decking/frame on paths","kg/m²",0,100],["qLive","Live load on paths","kPa",0,5],
- ["rhoW","Water density","kg/m³",995,1035],["cellPl","Soil cell plastic (% of cell volume)","%",0,20]];
+ ["rhoW","Water density","kg/m³",995,1035],["cellPl","Soil cell plastic (% of cell volume)","%",0,20],["mgMass","Marine growth on floats, wet mass","kg/m²",0,40]];
 const PX_O=[["cells","Soil cells (MastaVault), % of planter volume","%",0,90],["wt","Stepped float top width w","m",0.05,0.6],["dt","Stepped float depth (0 = common d)","m",0.6,2.5],["wb","Stepped float bottom width w_b (0 = auto)","m",0.2,1.2],
  ["pwt","Parallel L-float top width","m",0.05,0.8],["pdt","Parallel L-float depth","m",0.6,2.5],["pwb","Parallel L-float bottom width w_b (0 = auto)","m",0.2,1.2],["side","Attached non-buoyant planter width p","m",0,1.5],["sideD","Attached planter depth D_p","m",0.1,1],
  ["Lf","Parallel float length L (0 = planter width)","m",1,6],["nv","Number of vertical pipes","",0,30],["Dv","Vertical pipe diameter","m",0.1,0.6],["Lv","Vertical pipe length","m",0.3,2],
@@ -892,7 +909,7 @@ const PY=[
  ["Aplant","Planting area","m²",r=>r.Aplant],["Apath","Float/path area","m²",r=>r.Apath],["Aout","Footprint","m²",r=>r.Aout],
  ["a","Planter inner width a","m",r=>r.a],["b","Outer width b","m",r=>r.b],["w","Float (top) width w","m",r=>r.w],["e","Foot extension e (L/stepped floats)","m",r=>r.e],
  ["Vrem","Float volume V_rem","m³",r=>r.Vrem],["Vch","Buoyancy chamber volume","m³",r=>r.Vch],["Vtot","Total buoyant volume","m³",r=>r.Vtot],["Vsub","Substrate volume","m³",r=>r.Vsub],
- ["mpl","Plastic mass","kg",r=>r.mpl],["plPer","Plastic per m² planting","kg/m²",r=>r.plPer],["msub","Substrate mass","kg",r=>r.msub],["M","Total module mass","kg",r=>r.M],
+ ["mpl","Plastic mass","kg",r=>r.mpl],["plPer","Plastic per m² planting","kg/m²",r=>r.plPer],["msub","Substrate mass","kg",r=>r.msub],["M","Total module mass","kg",r=>r.M],["mg","Marine growth mass","kg",r=>r.mg],
  ["f","Freeboard","mm",r=>r.sinks?null:r.f*1000],["draft","Draft below planter base","m",r=>r.draft],["subWet","Substrate below waterline","%",r=>r.subWet*100],
  ["resKg","Reserve buoyancy","kg",r=>r.cap-r.M],["res","Reserve buoyancy","% of mass",r=>r.reserve*100],
  ["KG","Centre of gravity KG (above keel)","m",r=>r.st&&r.st.KG],["KB","Centre of buoyancy KB (above keel)","m",r=>r.st&&r.st.KB],
