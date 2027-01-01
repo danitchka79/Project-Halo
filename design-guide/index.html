@@ -193,7 +193,7 @@ const TAGS = { spec: "Functional spec", logic: "Design logic", rule: "Project ru
 const IMG = {
   narrowFloat: ["img/narrow-float.jpg", "A narrow, deep pontoon float (Marine Dock Systems): less width at the surface for the same buoyancy."],
   mv1: ["img/mastavault-1.jpg", "MastaVault UrbanTree soil cells, double layer: two layers of cell frames stacked on top of each other, about 95% void, with tree pits left open for planting (Polyfabrics demonstration)."],
-  mv2: ["img/mastavault-2.jpg", "Soil cells assembled into a raised block with side and top panels and a mature mangrove in the open tree pit (concept rendering)."],
+  mv2: ["img/mastavault-2.jpg", "Two stacked layers of soil cells with side panels and a mature mangrove (concept rendering)."],
   mv3: ["img/mastavault-3.jpg", "Single layer of MastaVault cell frames being assembled, with planted pots set into the cells (Polyfabrics demonstration)."],
   lFloat: ["img/l-float.svg", "Stepped (L) float (illustration): narrow at the waterline, with a foot that extends under the edge of the planter. Used in pairs or around the planter, with the feet pointing inwards."],
   lightSubHex: ["img/lightweight-substrate-hex.jpg", "Hexagonal module filled with lightweight substrate: LECA, pumice, perlite and scoria."],
@@ -400,6 +400,23 @@ const ALL_STEPS = [
     ]
   },
   {
+    id: "trees", short: "Tree size",
+    title: "Tree size",
+    q: "How large should the plants on the modules grow?",
+    why: "The largest plant a module must carry sets the planter volume, the float volume and the stability check. Most MICI modules are sized for mangroves up to about 4 m, but modules made only for small plants, such as nursery modules, can be much smaller and lighter. In the Float calculator, set the tree mass, height and canopy to the largest plant expected.",
+    tradeoff: "Habitat, canopy and visual value against planter size, float volume and stability.",
+    options: [
+      { id: "nursery", label: "Seedlings and saplings only (nursery)", sub: "Plants up to about 1 m, grown on and moved out for planting before they outgrow the module.", imgs: [],
+        gains: ["Small, light planters with a shallow root zone", "Less float volume and plastic per plant", "Little wind load on the canopy, so stability is rarely critical"],
+        costs: ["No mature canopy, root habitat or wave attenuation", "Plants must be moved before they outgrow the module"], notes: [["rule", "In the Float calculator, set the tree mass and height to the largest plant expected, not the average."]] },
+      { id: "small", label: "Small trees, up to about 2 m", sub: "Young or shrubby mangroves kept low, for example along walkways or in marinas.", imgs: [],
+        gains: ["Some canopy and root habitat at moderate module size", "Lower canopy wind load and heeling moment than 4 m trees"], costs: ["Height must be managed, by species choice or pruning", "Less habitat and canopy than mature trees"], notes: [] },
+      { id: "mature", label: "Trees up to about 4 m", sub: "The default in the Float calculator: one mangrove about 4 m tall per module, or per group of small modules.", imgs: [],
+        gains: ["Mature canopy and roots: habitat, shade, carbon storage and wave attenuation", "Continuous floating forest possible"],
+        costs: ["Heavier tree with its centre of mass high, so roll stability falls as it grows", "Wind load on the canopy acts high above the deck and governs in cyclone regions", "Larger planter and more float volume"], notes: [["rule", "Above about 4 m further growth is not wanted; plan for height management."]] }
+    ]
+  },
+  {
     id: "ratio", short: "Float shape",
     ctx: [{
       when: () => has("config", "linear") && has("jettyLayout", "mpm") && has("jettyShape", "curved"),
@@ -491,7 +508,7 @@ const ALL_STEPS = [
     }],
     title: "Float shape",
     q: "Which float shape should carry the planter?",
-    why: "The float shape sets how much buoyancy the module has, how much of the module is planting and how much is path, and whether the paths sit on the floats. Each module must float at least one 4 m tree in a 2 m × 2 m root zone about 0.4–0.5 m deep. Choose a shape here, then size it in the Float calculator tab.",
+    why: "The float shape sets how much buoyancy the module has, how much of the module is planting and how much is path, and whether the paths sit on the floats. Each module must float the largest plant chosen under Tree size: by default one 4 m tree in a 2 m × 2 m root zone about 0.4–0.5 m deep. Choose a shape here, then size it in the Float calculator tab.",
     versus: ["Planting area", "Float & path area"],
     tradeoff: "Wide parallel floats give buoyancy and outside paths with water access, but take planting area. The other shapes free planting area by moving the buoyancy elsewhere (around the planter, under it, or into a stepped foot), and their dimensions follow from the calculator.",
     options: [
